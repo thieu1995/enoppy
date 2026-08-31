@@ -3,6 +3,10 @@
 #       Email: nguyenthieu2102@gmail.com            %                                                    
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
+# Edited by "desaubv" at 24/08/2026 ----------------%
+#       Email: desaubv@gmail.com                    %
+#       Github: https://github.com/desaubv          %
+# --------------------------------------------------%
 
 # Paper: Multi‑objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems
 
@@ -101,7 +105,8 @@ class SpringProblem(Engineer):
         G = 11.5 * 10 ** 6
         K = G * (x[0] ** 4) / (8 * x[2] * (x[1] ** 3))
         lf = 1.05 * x[0] * (x[2] + 2) + 1000 / K
-        C = x[0] / x[0]
+        # C = x[0] / x[0] # 10.1
+        C = x[1] / x[0]
         cf = (4 * C - 1) / (4 * C - 4) + 0.615 / C
         f1 = 0.25 * np.pi ** 2 * (x[0] ** 2) * x[1] * (x[2] + 2)
         f2 = 8000 * cf * x[1] / (np.pi * x[0] ** 3)
@@ -153,7 +158,8 @@ class HydrostaticThrustBearingProblem(Engineer):
     def get_objs(self, x):
         R, R0, mu, Q = x
         P0 = 6 * mu * Q
-        W = np.pi * P0 / 2
+        # W = np.pi * P0 / 2 # 11.1
+        W = np.pi * P0 / 2 * ((R ** 2 - R0 ** 2) / np.log(R / R0))
         P = (np.log10(np.log10(8.122 * 10**6 * mu + 0.8)) - self.C1) / self.n
         DeltaT = 2 * (10**P - 560)
         Ef = 9336 * Q * self.gamma * self.C * DeltaT
@@ -165,7 +171,8 @@ class HydrostaticThrustBearingProblem(Engineer):
     def get_cons(self, x):
         R, R0, mu, Q = x
         P0 = 6 * mu * Q * np.log(R / R0)
-        W = np.pi * P0 / 2
+        # W = np.pi * P0 / 2 ## 11.1
+        W = np.pi * P0 / 2 * ((R ** 2 - R0 ** 2) / np.log(R / R0))
         P = (np.log10(np.log10(8.122 * 10 ** 6 * mu + 0.8)) - self.C1) / self.n
         DeltaT = 2 * (10 ** P - 560)
         Ef = 9336 * Q * self.gamma * self.C * DeltaT
@@ -428,7 +435,8 @@ class MultiProductBatchPlantProblem(Engineer):
         self.Q = np.array([40000, 20000])
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
-        self._bounds = [(1, 3.99)] * self.N + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
+        # self._bounds = [(1, 3.99)] * self.N + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)] # 12.5
+        self._bounds = [(1, 3.99)] * 3 + [(250, 2500)] * 3 + [(6, 20), (4, 16), (40, 700), (10, 450)]
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
@@ -440,15 +448,23 @@ class MultiProductBatchPlantProblem(Engineer):
     def get_objs(self, x):
         f1 = np.sum(self.alpha * x[:self.M] * (x[self.M:2*self.M] ** self.beta))
         f2 = 65 * (self.Q[0]/x[8] + self.Q[1]/x[9]) + 0.08*self.Q[0] + 0.1*self.Q[1]
-        f3 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9]
+        # f3 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9] # 12.1
+        f3 = self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
         return np.array([f1, f2, f3])
 
     def get_cons(self, x):
-        g1 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9] - self.H
+        N = x[0:3]
+        TL = x[6:8]
         b = np.array(x[-2:])
         v = np.array(x[self.M:2*self.M])
-        g2 = np.sum(b*self.S - v)
-        g3 = np.sum([self.t[i,j] - x[j] * x[2*self.M+i+self.N] for i in range(self.N) for j in range(self.N, 2*self.M)])
+        f3 = self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
+        
+        # g1 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9] - self.H # 12.2
+        g1 = f3 - self.H
+        # g2 = np.sum(b*self.S - v) # 12.3
+        g2 = np.sum(self.S.T @ b - v)
+        #g3 = np.sum([self.t[i,j] - x[j] * x[2*self.M+i+self.N] for i in range(self.N) for j in range(self.N, 2*self.M)]) # 12.4
+        g3 = np.sum((self.t - np.outer(TL, N)).flatten())
         return np.array([g1, g2, g3])
 
     def evaluate(self, x):
