@@ -12,7 +12,7 @@
 
 import numpy as np
 from scipy.optimize import fminbound
-from enoppy.engineer import Engineer
+from denoppy.engineer import Engineer
 
 
 class HeatExchangerNetworkDesignCase1Problem(Engineer):

@@ -11,8 +11,8 @@
 # Paper: Prairie Dog Optimization Algorithm (PDO-2022)
 
 import numpy as np
-from enoppy.engineer import Engineer
-from enoppy.utils.encoder import LabelEncoder
+from denoppy.engineer import Engineer
+from denoppy.utils.encoder import LabelEncoder
 
 
 class WeldedBeamProblem(Engineer):

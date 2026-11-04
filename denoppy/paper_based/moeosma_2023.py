@@ -11,8 +11,8 @@
 # Paper: Multi‑objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems
 
 import numpy as np
-from enoppy.engineer import Engineer
-from enoppy.utils.encoder import LabelEncoder
+from denoppy.engineer import Engineer
+from denoppy.utils.encoder import LabelEncoder
 
 
 class SpeedReducerProblem(Engineer):

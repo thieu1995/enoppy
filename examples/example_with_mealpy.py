@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 
 from mealpy import SMA, FloatVar
-from enoppy.paper_based import moeosma_2023
+from denoppy.paper_based import moeosma_2023
 
 prob = moeosma_2023.SpeedReducerProblem()
 

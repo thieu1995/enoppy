@@ -4,7 +4,7 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-from enoppy.paper_based import moeosma_2023
+from denoppy.paper_based import moeosma_2023
 import numpy as np
 
 

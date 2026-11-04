@@ -11,7 +11,7 @@
 # Paper: IHAOAVOA: An improved hybrid aquila optimizer and African vultures optimization algorithm for global optimization problems
 
 import numpy as np
-from enoppy.engineer import Engineer
+from denoppy.engineer import Engineer
 
 
 class TensionCompressionSpringProblem(Engineer):
