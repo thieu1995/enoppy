@@ -6,7 +6,7 @@
 
 import numpy as np
 from scipy import optimize
-from enoppy.paper_based import ihaoavoa_2022
+from denoppy.paper_based import ihaoavoa_2022
 
 
 def penalty_func(list_objs, list_cons):

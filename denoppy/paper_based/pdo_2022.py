@@ -3,12 +3,16 @@
 #       Email: nguyenthieu2102@gmail.com            %                                                    
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
+# Edited by "desaubv" at 17/08/2026 ----------------%
+#       Email: desaubv@gmail.com                    %                                                    
+#       Github: https://github.com/desaubv          %                         
+# --------------------------------------------------%
 
 # Paper: Prairie Dog Optimization Algorithm (PDO-2022)
 
 import numpy as np
-from enoppy.engineer import Engineer
-from enoppy.utils.encoder import LabelEncoder
+from denoppy.engineer import Engineer
+from denoppy.utils.encoder import LabelEncoder
 
 
 class WeldedBeamProblem(Engineer):
@@ -28,7 +32,8 @@ class WeldedBeamProblem(Engineer):
         super().__init__()
         self._n_dims = 4
         self._n_objs = 1
-        self._n_cons = 11
+        # self._n_cons = 11 # 1.1
+        self._n_cons = 7
         self._bounds = [(0.1, 2.), (0.1, 10.), (0.1, 10.), (0.1, 2.)]
         self.xichma_max = 30000
         self.P = 6000
@@ -96,8 +101,10 @@ class PressureVesselProblem(Engineer):
 
     def get_cons(self, x):
         g1 = -x[0] + 0.0193 * x[2]
-        g2 = -x[2] + 0.00954 * x[2]
-        g3 = -np.pi * x[1] ** 2 * x[3] - 4. / 3 * np.pi * x[2] ** 3 + 750 * 1728
+        # g2 = -x[2] + 0.00954 * x[2] # 2.1
+        g2 = -x[1] + 0.00954 * x[2]
+        # g3 = -np.pi * x[1] ** 2 * x[3] - 4. / 3 * np.pi * x[2] ** 3 + 750 * 1728 # 2.2
+        g3 = np.pi * x[2] ** 2 * x[3] + (4. / 3) * np.pi * x[2] ** 3 - 750 * 1728
         g4 = -240 + x[3]
         return np.array([g1, g2, g3, g4])
 
@@ -111,7 +118,7 @@ class PressureVesselProblem(Engineer):
 
 class CompressionSpringProblem(Engineer):
     """
-    x = [x1, x2, x3, x4]
+    x = [x1, x2, x3]
 
     CSD aims to minimize the weight of a tension/compression spring given the values of 3 parameters:
         the wire diameter (d=x1), number of active coils (P=x3), and mean coil diameter (D=x2).
@@ -135,7 +142,8 @@ class CompressionSpringProblem(Engineer):
 
     def get_cons(self, x):
         g1 = 1 - x[1] ** 3 * x[2] / (71785 * x[0] ** 4)
-        g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[2] * x[0] ** 3 - x[0] ** 4)) + 1. / (5108 * x[0] ** 2) - 1
+        # g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[2] * x[0] ** 3 - x[0] ** 4)) + 1. / (5108 * x[0] ** 2) - 1 # 3.1
+        g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[1] * x[0] ** 3 - x[0] ** 4)) + 1. / (5108 * x[0] ** 2) - 1
         g3 = 1 - 140.45 * x[0] / (x[1] ** 2 * x[2])
         g4 = (x[0] + x[1]) / 1.5 - 1
         return np.array([g1, g2, g3, g4])
@@ -161,7 +169,8 @@ class SpeedReducerProblem(Engineer):
         self._n_dims = 7
         self._n_objs = 1
         self._n_cons = 11
-        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28.99), (7.3, 8.3), (7.3, 8,3), (2.9, 3.9), (5.0, 5.5)]
+        # self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28.99), (7.3, 8.3), (7.3, 8,3), (2.9, 3.9), (5.0, 5.5)] # 4.1
+        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)]
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -194,7 +203,6 @@ class SpeedReducerProblem(Engineer):
         list_cons = self.get_cons(x)
         return self.f_penalty(list_objs, list_cons)
 
-
 class ThreeBarTrussProblem(Engineer):
     """
     Minimize three-bar structure weight subject to supporting a total load P acting vertically downwards
@@ -221,7 +229,8 @@ class ThreeBarTrussProblem(Engineer):
 
     def get_cons(self, x):
         g1 = (np.sqrt(2) * x[0] + x[1]) / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.P - self.xichma
-        g2 = x[1] * self.P / (np.sqrt(x[0] ** 2 + 2 * x[0] * x[1])) - self.xichma
+        # g2 = x[1] * self.P / (np.sqrt(x[0] ** 2 + 2 * x[0] * x[1])) - self.xichma # 5.1
+        g2 = x[1] / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.P - self.xichma
         g3 = self.P / (np.sqrt(2) * x[1] + x[0]) - self.xichma
         return np.array([g1, g2, g3])
 
@@ -441,7 +450,8 @@ class CorrugatedBulkheadProblem(Engineer):
         return np.array([f1])
 
     def get_cons(self, x):
-        g1 = -x[3] * x[2] * (0.4 * x[0] + x[2] / 6) + 8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))
+        # g1 = -x[3] * x[2] * (0.4 * x[0] + x[2] / 6) + 8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2))) # 6.1
+        g1 = -x[3] * x[1] * (0.4 * x[0] + x[2] / 6) + 8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))
         g2 = -x[3] * x[1] ** 2 * (0.2 * x[0] + x[2] / 12) + 2.2 * (8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))) ** (4. / 3)
         g3 = -x[3] + 0.0156 * x[0] + 0.15
         g4 = -x[3] + 0.0156 * x[2] + 0.15

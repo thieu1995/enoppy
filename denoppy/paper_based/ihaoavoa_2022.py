@@ -3,11 +3,15 @@
 #       Email: nguyenthieu2102@gmail.com            %                                                    
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
+# Edited by "desaubv" at 24/08/2026 ----------------%
+#       Email: desaubv@gmail.com                    %
+#       Github: https://github.com/desaubv          %
+# --------------------------------------------------%
 
 # Paper: IHAOAVOA: An improved hybrid aquila optimizer and African vultures optimization algorithm for global optimization problems
 
 import numpy as np
-from enoppy.engineer import Engineer
+from denoppy.engineer import Engineer
 
 
 class TensionCompressionSpringProblem(Engineer):
@@ -118,7 +122,9 @@ class CantileverBeamProblem(Engineer):
         return np.array([f1, ])
 
     def get_cons(self, x):
-        g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3
+        # g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3 # 7.1
+        g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3 - 1
+
         return np.array([g1, ])
 
     def evaluate(self, x):
@@ -143,7 +149,8 @@ class SpeedReducerProblem(Engineer):
         self._n_dims = 7
         self._n_objs = 1
         self._n_cons = 11
-        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.8, 8.3), (2.9, 3.9), (5.0, 5.5)]
+        # self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.8, 8.3), (2.9, 3.9), (5.0, 5.5)] # 8.1
+        self._bounds = [(2.6, 3.6), (0.7, 0.8), (17, 28), (7.3, 8.3), (7.3, 8.3), (2.9, 3.9), (5.0, 5.5)]
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -170,7 +177,6 @@ class SpeedReducerProblem(Engineer):
         list_objs = self.get_objs(x)
         list_cons = self.get_cons(x)
         return self.f_penalty(list_objs, list_cons)
-
 
 class RollingElementBearingProblem(Engineer):
     """
@@ -209,9 +215,11 @@ class RollingElementBearingProblem(Engineer):
         T = self.D - self.d - 2*x[1]
         xx = ((self.D - self.d) / 2 - 3 * (T/4))**2 + (self.D/2 - T/4 - x[1])**2 - (self.d/2 + T/4)**2
         yy = 2*((self.D - self.d)/2 - 3*T/4)*(self.D/2 - T/4 - x[1])
-        theta0 = 2*np.pi - 1. / np.cos(xx / yy)
+        # theta0 = 2*np.pi - 1. / np.cos(xx / yy) # 9.1
+        theta0 = 2*np.pi - 1. / np.arccos(xx / yy)
 
-        g1 = theta0 / (2. / np.sin(x[1] / x[0])) - x[2] + 1
+        # g1 = theta0 / (2. / np.sin(x[1] / x[0])) - x[2] + 1 # 9.2
+        g1 = theta0 / (2. / np.arcsin(x[1] / x[0])) - x[2] + 1
         g2 = x[5]*(self.D - self.d) - 2*x[1]
         g3 = 2*x[1] - x[6]*(self.D - self.d)
         g4 = x[-1]*self.Bw - x[1]

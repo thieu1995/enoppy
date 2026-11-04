@@ -3,12 +3,16 @@
 #       Email: nguyenthieu2102@gmail.com            %                                                    
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
+# Edited by "desaubv" at 31/08/2026 ----------------%
+#       Email: desaubv@gmail.com                    %
+#       Github: https://github.com/desaubv          %
+# --------------------------------------------------%
 
 # Paper: A Test-suite of Non-Convex Constrained Optimization Problems from the Real-World and Some Baseline Results
 
 import numpy as np
 from scipy.optimize import fminbound
-from enoppy.engineer import Engineer
+from denoppy.engineer import Engineer
 
 
 class HeatExchangerNetworkDesignCase1Problem(Engineer):
@@ -81,7 +85,8 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = (x[0] / (120 * x[3])) ** 0.6 + (x[1] / (80 * x[4])) ** 0.6 + (x[2] / (40 * x[5])) * 0.6
+        # f1 = (x[0] / (120 * x[3])) ** 0.6 + (x[1] / (80 * x[4])) ** 0.6 + (x[2] / (40 * x[5])) * 0.6 # 13.1
+        f1 = (x[0] / (120 * x[3])) ** 0.6 + (x[1] / (80 * x[4])) ** 0.6 + (x[2] / (40 * x[5])) ** 0.6
         return np.array([f1])
 
     def get_eq_cons(self, x):
@@ -542,7 +547,8 @@ class ProcessFlowSheetingProblem(Engineer):
         self._n_objs = 1
         self._n_ineq_cons = 3
         self._n_cons = 3
-        self._bounds = np.array([(-2.22554, -1), (0.2, 1.0), (0., 1.99)])
+        # self._bounds = np.array([(-2.22554, -1), (0.2, 1.0), (0., 1.99)]) #  14.1
+        self._bounds = np.array([(0.2, 1.0), (-2.22554, -1), (0., 1.99)])
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -1288,7 +1294,8 @@ class StepConePulleyProblem(Engineer):
         self.N3 = 250
         self.N4 = 150
         self.rho = 7200
-        self.a = 3
+        # self.a = 3 # 15.1
+        self.a = 3e-3
         self.mu = 0.35
         self.s = 1.75 * 1e6
         self.t = 8 * 1e-3
@@ -1317,7 +1324,7 @@ class StepConePulleyProblem(Engineer):
         hx[0] = C1 - C2
         hx[1] = C1 - C3
         hx[2] = C1 - C4
-        return np.array([hx, ])
+        return hx
 
     def get_ineq_cons(self, x):
         d1 = x[0] * 1e-3

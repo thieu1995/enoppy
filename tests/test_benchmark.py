@@ -5,7 +5,7 @@
 # --------------------------------------------------%
 
 import numpy as np
-from enoppy.engineer import Engineer
+from denoppy.engineer import Engineer
 
 
 def test_Benchmark_class():
