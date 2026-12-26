@@ -118,7 +118,7 @@ class CantileverBeamProblem(Engineer):
         return np.array([f1, ])
 
     def get_cons(self, x):
-        g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3
+        g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3 - 1
         return np.array([g1, ])
 
     def evaluate(self, x):
@@ -207,11 +207,11 @@ class RollingElementBearingProblem(Engineer):
 
     def get_cons(self, x):
         T = self.D - self.d - 2*x[1]
-        xx = ((self.D - self.d) / 2 - 3 * (T/4))**2 + (self.D/2 - T/4 - x[1])**2 - (self.d/2 + T/4)**2
-        yy = 2*((self.D - self.d)/2 - 3*T/4)*(self.D/2 - T/4 - x[1])
-        theta0 = 2*np.pi - 1. / np.cos(xx / yy)
-
-        g1 = theta0 / (2. / np.sin(x[1] / x[0])) - x[2] + 1
+        # In section 5.5, D/2 - T/4 - Db = d/2 + T/4. Cancel the common
+        # factor in the cosine ratio to avoid a removable 0/0 singularity.
+        ratio = ((self.D - self.d) / 2 - 3*T/4) / (self.d + T/2)
+        theta0 = 2*np.pi - np.arccos(ratio)
+        g1 = theta0 / (2 * np.arcsin(x[1] / x[0])) - x[2] + 1
         g2 = x[5]*(self.D - self.d) - 2*x[1]
         g3 = 2*x[1] - x[6]*(self.D - self.d)
         g4 = x[-1]*self.Bw - x[1]

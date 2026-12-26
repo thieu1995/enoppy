@@ -82,38 +82,25 @@ class SpringProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
-        x[0] = self.le.inverse_transform([int(x[0])])
+        x[0] = self.le.inverse_transform([int(x[0])])[0]
         x[2] = int(x[2])
         return x
 
     def get_objs(self, x):
         d, D, N = x
-        G = 11.5 * 10 ** 6
-        K = G * (d ** 4) / (8 * N * (D ** 3))
-        lf = 1.05 * d * (N + 2) + 1000 / K
         C = D / d
         cf = (4 * C - 1) / (4 * C - 4) + 0.615 / C
-        f1 =  0.25 * np.pi ** 2 * (d ** 2) * D * (N + 2)
+        f1 = 0.25 * np.pi ** 2 * d ** 2 * D * (N + 2)
         f2 = 8000 * cf * D / (np.pi * d ** 3)
         return np.array([f1, f2])
 
     def get_cons(self, x):
-        G = 11.5 * 10 ** 6
-        K = G * (x[0] ** 4) / (8 * x[2] * (x[1] ** 3))
-        lf = 1.05 * x[0] * (x[2] + 2) + 1000 / K
-        C = x[0] / x[0]
-        cf = (4 * C - 1) / (4 * C - 4) + 0.615 / C
-        f1 = 0.25 * np.pi ** 2 * (x[0] ** 2) * x[1] * (x[2] + 2)
-        f2 = 8000 * cf * x[1] / (np.pi * x[0] ** 3)
-        g1 = 0.25 * np.pi**2 * x[0]**2 * x[1]*(x[2] + 2) - 30
-        g2 = f2 - 189000
-        g3 = lf - 14
-        g4 = 0.2 - x[0]
-        g5 = x[0] + x[1] - 3
-        g6 = 3 - C
-        g7 = 300 / K - 6
-        g8 = 1.25 - 700/K
-        return np.array([g1, g2, g3, g4, g5, g6, g7, g8])
+        d, D, N = x
+        K = 11.5e6 * d ** 4 / (8 * N * D ** 3)
+        lf = 1.05 * d * (N + 2) + 1000 / K
+        f1, f2 = self.get_objs(x)
+        return np.array([f1 - 30, f2 - 189000, lf - 14, 0.2 - d,
+                         d + D - 3, 3 - D / d, 300 / K - 6, 1.25 - 700 / K])
 
     def evaluate(self, x):
         self.n_fe += 1
@@ -150,34 +137,30 @@ class HydrostaticThrustBearingProblem(Engineer):
         self._bounds = [(1., 16.), (1., 16.), (1e-6, 16e-6), (1., 16.)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    def _bearing_state(self, x):
         R, R0, mu, Q = x
-        P0 = 6 * mu * Q
-        W = np.pi * P0 / 2
-        P = (np.log10(np.log10(8.122 * 10**6 * mu + 0.8)) - self.C1) / self.n
-        DeltaT = 2 * (10**P - 560)
-        Ef = 9336 * Q * self.gamma * self.C * DeltaT
-        h = (2*np.pi*self.N/60)**2 * 2*np.pi*mu / Ef * (R**4 - R0**4)/4
-        f1 = 1. / 12 * (Q * P0 / 0.7 + Ef)
-        f2 = self.gamma / (self.g * P0) * (Q / (2 * np.pi * R * h))
-        return np.array([f1, f2])
+        P = (np.log10(np.log10(8.122e6 * mu + 0.8)) - self.C1) / self.n
+        delta_t = 2 * (10**P - 560)
+        loss = 9336 * Q * self.gamma * self.C * delta_t
+        h = (2 * np.pi * self.N / 60)**2 * 2 * np.pi * mu / loss * (R**4 - R0**4) / 4
+        if h == 0:
+            # Equal radii leave no film area. Pressure and the flow ratio are undefined.
+            return delta_t, loss, h, np.inf, np.inf, np.inf
+        pressure_factor = 6 * mu * Q / (np.pi * h**3)
+        pressure = pressure_factor * np.log(R / R0)
+        flow_ratio = self.gamma / (self.g * pressure) * Q / (2 * np.pi * R * h)
+        return delta_t, loss, h, pressure, pressure_factor, flow_ratio
+
+    def get_objs(self, x):
+        _, loss, _, pressure, _, flow_ratio = self._bearing_state(x)
+        return np.array([(x[3] * pressure / 0.7 + loss) / 12, flow_ratio])
 
     def get_cons(self, x):
-        R, R0, mu, Q = x
-        P0 = 6 * mu * Q * np.log(R / R0)
-        W = np.pi * P0 / 2
-        P = (np.log10(np.log10(8.122 * 10 ** 6 * mu + 0.8)) - self.C1) / self.n
-        DeltaT = 2 * (10 ** P - 560)
-        Ef = 9336 * Q * self.gamma * self.C * DeltaT
-        h = (2 * np.pi * self.N / 60) ** 2 * 2 * np.pi * mu / Ef * (R ** 4 - R0 ** 4) / 4
-        g1 = self.Ws - W
-        g2 =  P0 - self.Pmax
-        g3 = DeltaT - self.DeltaTmax
-        g4 = self.hmin - h
-        g5 = R0 - R
-        g6 = self.gamma / (self.g * P0) * (Q / (2 * np.pi * R * h)) - 0.001
-        g7 = W / (np.pi * (R ** 2 - R0 ** 2)) - 5000
-        return np.array([g1, g2, g3, g4, g5, g6, g7])
+        delta_t, _, h, pressure, factor, flow_ratio = self._bearing_state(x)
+        # Cancel log(R / R0) in the load and the annular area in the mean pressure.
+        load = np.pi * factor * (x[0]**2 - x[1]**2) / 2 if h != 0 else 0.0
+        return np.array([self.Ws - load, pressure - self.Pmax, delta_t - self.DeltaTmax,
+                         self.hmin - h, x[1] - x[0], flow_ratio - 0.001, factor / 2 - 5000])
 
     def evaluate(self, x):
         self.n_fe += 1
@@ -419,16 +402,16 @@ class MultiProductBatchPlantProblem(Engineer):
         super().__init__()
         self._n_dims = 10
         self._n_objs = 3
-        self._n_cons = 3
         self.N = 2
         self.M = 3
+        self._n_cons = 1 + self.M + self.N * self.M
         self.alpha = np.array([250, 250, 250])
         self.beta = np.array([0.6, 0.6, 0.6])
         self.H = 6000
         self.Q = np.array([40000, 20000])
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
-        self._bounds = [(1, 3.99)] * self.N + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
+        self._bounds = [(1, 3.99)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
@@ -437,19 +420,20 @@ class MultiProductBatchPlantProblem(Engineer):
         x[2] = int(x[2])
         return x
 
+    def _production_time(self, x):
+        return self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
+
     def get_objs(self, x):
-        f1 = np.sum(self.alpha * x[:self.M] * (x[self.M:2*self.M] ** self.beta))
+        f1 = np.sum(self.alpha * x[:self.M] * np.power(x[self.M:2*self.M], self.beta))
         f2 = 65 * (self.Q[0]/x[8] + self.Q[1]/x[9]) + 0.08*self.Q[0] + 0.1*self.Q[1]
-        f3 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9]
-        return np.array([f1, f2, f3])
+        return np.array([f1, f2, self._production_time(x)])
 
     def get_cons(self, x):
-        g1 = self.Q[0] * x[6] / x[8] + self.Q[2] * x[7] / x[9] - self.H
-        b = np.array(x[-2:])
-        v = np.array(x[self.M:2*self.M])
-        g2 = np.sum(b*self.S - v)
-        g3 = np.sum([self.t[i,j] - x[j] * x[2*self.M+i+self.N] for i in range(self.N) for j in range(self.N, 2*self.M)])
-        return np.array([g1, g2, g3])
+        # Keep each stage and product separate so slack cannot cancel a violation.
+        horizon = self._production_time(x) - self.H
+        capacity = self.S.T @ x[8:10] - x[3:6]
+        timing = self.t - np.outer(x[6:8], x[:3])
+        return np.concatenate(([horizon], capacity, timing.ravel()))
 
     def evaluate(self, x):
         self.n_fe += 1
