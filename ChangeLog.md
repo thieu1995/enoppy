@@ -1,5 +1,16 @@
 # Version 1.0.0 (unreleased)
 
+## New engineering problems
+
+- Add all 14 FSM-CMO cases from Li et al. (2026), including ten new
+  multi-objective formulations and four variants of existing benchmarks.
+  See the [RWCMOP crosswalk](docs/source/pages/fsm_cmo.rst).
+- Add single-, double- and triple-diode parameter estimation on five
+  measured photovoltaic curves. See the [PV guide](docs/source/pages/photovoltaic.rst)
+  for the two error metrics and data attribution.
+- Include offline examples for finding non-dominated designs and fitting
+  measured data with SciPy. CI runs both examples on all supported versions.
+
 ## Benchmark results
 
 - Correct the speed reducer coefficient and second shaft stress reported in

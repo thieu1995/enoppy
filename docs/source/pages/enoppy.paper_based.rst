@@ -1,6 +1,21 @@
 enoppy.paper\_based
 ===================
 
+FSM-CMO engineering designs
+---------------------------
+
+.. automodule:: enoppy.paper_based.fsm_cmo_2026
+   :members:
+   :show-inheritance:
+
+Photovoltaic models
+-------------------
+
+.. automodule:: enoppy.paper_based.pv_2024
+   :members:
+   :inherited-members: Engineer
+   :show-inheritance:
+
 enoppy.paper\_based.ihaoavoa\_2022
 ----------------------------------
 

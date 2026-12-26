@@ -1,3 +1,5 @@
 include README.md LICENSE CODE_OF_CONDUCT.md ChangeLog.md CORRECTIONS.md CITATION.cff
 recursive-include tests *.py
 recursive-include examples *.py
+include docs/requirements.txt
+recursive-include docs/source *.py *.rst

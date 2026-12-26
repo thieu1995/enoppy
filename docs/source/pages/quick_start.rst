@@ -12,8 +12,10 @@ in the repository root. The MEALPY example requires the optional
 Evaluate a design
 -----------------
 
-Each paper has its own module. Select the module explicitly because similar
-problems can use different objective functions, constraints or bounds.
+Select the module explicitly because similar problems from different
+papers can use different objective functions, constraints or bounds.
+See :doc:`fsm_cmo` for multi-objective designs and :doc:`photovoltaic`
+for parameter estimation from measured data.
 
 .. code-block:: python
 
@@ -65,8 +67,9 @@ Derive the class from ``enoppy.engineer.Engineer`` in the relevant module
 under ``enoppy/paper_based``. Define its bounds, dimensions and objective
 and constraint counts. Implement ``get_objs``, ``get_eq_cons`` and
 ``get_ineq_cons`` for the quantities present. Each returns a 1D NumPy array.
-Use ``_integer_indices`` for discrete counts or override ``amend_position``
-for other encodings. Register the optional penalty with ``check_penalty_func``.
+Use ``_integer_indices`` for truncating discrete counts or override
+``amend_position`` for other encodings. The FSM-CMO cases use nearest-integer
+bins. Register the optional penalty with ``check_penalty_func``.
 
 The catalogue test discovers new problem classes automatically. Add a
 numerical regression test from the relevant paper and record any differences

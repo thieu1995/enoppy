@@ -24,6 +24,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install . pytest pytest-cov
       - run: python -m pytest -W error --junitxml=junit/results.xml --cov=enoppy tests
+      - name: Run engineering examples
+        run: |
+          python -W error -m examples.example_fsm_cmo
+          python -W error -m examples.example_photovoltaic
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -44,7 +48,15 @@ jobs:
       - name: Check installed wheel and documentation
         run: |
           python -m pip install dist/*.whl -r docs/requirements.txt
-          python -I -c "import enoppy, importlib.metadata as m; assert enoppy.__version__ == m.version('enoppy')"
+          python -I - <<'PY'
+          import enoppy
+          from importlib.metadata import metadata
+          package = metadata("enoppy")
+          assert enoppy.__version__ == package["Version"]
+          assert package["Requires-Python"] == ">=3.8"
+          PY
+          python -I examples/example_fsm_cmo.py
+          python -I examples/example_photovoltaic.py
           python -m sphinx -W -b html docs/source docs/_build/html
       - uses: actions/upload-artifact@v5
         with:

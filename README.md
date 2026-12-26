@@ -25,12 +25,14 @@
 
 # ENOPPY
 
-ENOPPY (Engineering Optimization Problems in Python) provides 49 benchmark
-classes for comparing optimization algorithms. Each module follows a specific
-paper, so check the formulation when comparing published results.
+ENOPPY (Engineering Optimization Problems in Python) provides 66 benchmark
+classes for comparing optimization algorithms. Related papers sometimes use
+different formulations of the same design. Select the module explicitly.
 
 | Module in `enoppy.paper_based` | Classes | Examples |
 | --- | ---: | --- |
+| `fsm_cmo_2026` | 14 | Two-bar truss, disc brake, front rail, two reactors |
+| `pv_2024` | 3 | Single-, double- and triple-diode models on five measured curves |
 | `ihaoavoa_2022` | 5 | Cantilever beam, speed reducer, rolling bearing |
 | `moeosma_2023` | 8 | Multi-objective spring, bulk carrier, batch plant |
 | `pdo_2022` | 12 | Welded beam, pressure vessel, gear train |
@@ -67,6 +69,35 @@ to `evaluate()` so it decodes exactly once.
 residuals `g`. A feasible design has no positive residuals. The default score
 adds `w * sum(max(0, residual))` to each objective and returns a NumPy array.
 Undefined objectives or constraints give a score of positive infinity.
+
+## Engineering benchmarks from 2024–2026
+
+The [FSM-CMO guide](docs/source/pages/fsm_cmo.rst) maps all 14 cases from
+[Li et al., Table 19](https://doi.org/10.1016/j.swevo.2025.102222) to classes.
+The [photovoltaic guide](docs/source/pages/photovoltaic.rst) covers measured
+data, parameter units, publications and comparisons with reported RMSEs.
+
+```python
+from enoppy.paper_based import fsm_cmo_2026 as fsm, pv_2024 as pv
+
+brake = fsm.DiscBrakeProblem()
+print(brake.evaluate([60, 90, 1500, 12]))  # [2.4255, 4.78557505]
+
+cell = pv.SDM(device="RTC")
+x = [0.760787966, 3.10684373e-7, 0.036546949, 52.8897872, 1.477267714]
+print(cell.evaluate(x))  # current RMSE in amperes, about 0.0007730063
+```
+
+Run both offline examples from a checkout after installation.
+
+```sh
+python -m examples.example_fsm_cmo
+python -m examples.example_photovoltaic
+```
+
+The 110 voltage/current pairs are adapted from [Ali et al., Supplementary
+Table S1](https://doi.org/10.3389/fenrg.2022.1028816.s001) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Use a custom penalty
 
