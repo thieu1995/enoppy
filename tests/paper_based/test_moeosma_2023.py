@@ -17,6 +17,6 @@ def test_SpeedReducerProblem():
     assert p1.n_objs == 2
     assert p1.n_cons == 11
 
-    assert np.all(p1.get_objs(x0) - np.array([2352.44784872, 1695.96387746]))
+    np.testing.assert_allclose(p1.get_objs(x0), [2352.44784872, 1695.96387746], rtol=1e-10)
     assert len(p1.get_cons(x0)) == p1.n_cons
-    assert np.all(p1.evaluate(x0) - np.array([7.49307543e+10, 7.49307536e+10]))
+    np.testing.assert_allclose(p1.evaluate(x0), [74930754304.56, 74930753648.07], rtol=1e-10)
