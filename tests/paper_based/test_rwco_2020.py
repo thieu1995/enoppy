@@ -42,10 +42,34 @@ def test_two_reactor_mass_balance_has_feasible_solution():
     assert np.all(p.get_cons(x) <= 0)
 
 
+def test_synthesis_counts_the_sixth_variable_in_the_first_limit():
+    p = rwco.p12()
+    x = [0.1, 0.75, 1.4, 1, 1, 1, 0]
+    np.testing.assert_allclose(p.get_cons(x)[0], 0.25)
+    np.testing.assert_allclose(p.evaluate(x), p.get_objs(x) + 0.25 * p.w)
+    x[5] = 0
+    assert np.all(p.get_cons(x) <= 0)
+
+
+def test_process_design_near_cec_reference_minimum():
+    p = rwco.p13()
+    x = [38.7919, 27, 45, 78, 33]
+    np.testing.assert_allclose(p.get_cons(x), [-600.6704368, -9.305967162813, -4.82841e-6], atol=1e-10)
+    np.testing.assert_allclose(p.evaluate(x), [26887.43564542], rtol=1e-10)
+
+
 def test_truss_second_stress_is_not_overwritten():
     x = [0.7, 0.3]
     denominator = np.sqrt(2) * 0.7**2 + 2 * 0.7 * 0.3
     np.testing.assert_allclose(rwco.p20().get_cons(x)[1], 0.6 / denominator - 2)
+
+
+def test_clutch_brake_uses_five_integer_variables():
+    p = rwco.p21()
+    candidate = [70.9, 90.9, 1.9, 1000.9, 2.9]
+    np.testing.assert_array_equal(p.amend_position(candidate), [70, 90, 1, 1000, 2])
+    np.testing.assert_array_equal(p.amend_position(p.ub), [80, 110, 3, 1000, 9])
+    np.testing.assert_allclose(p.evaluate(candidate), [0.23524245790])
 
 
 def test_planetary_gear_discrete_indices_and_geometry():

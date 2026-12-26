@@ -69,7 +69,17 @@ See the [CEC 2020 definitions and reference software](https://github.com/P-N-Sug
   the log. The blending balance for the third component uses stream 38.
 - The two-reactor formulation keeps its eight variables. It uses the
   negative exponents from the CEC software so a positive feed produces
-  nonnegative output. The three-bar truss now reports both stresses.
+  nonnegative output.
+- The first limit in process synthesis (RC12) sums the first six variables.
+  The objective uses the squared deviation in equation 14 of the report.
+- For process design (RC13), the first residual printed in equation 15
+  has a minimum of 1.9831172 within the bounds, so it excludes every
+  design. We use the CEC executable objective and constraints instead.
+  The design `[38.7919, 27, 45, 78, 33]` is feasible and costs 26887.44,
+  close to the value of 26887 in table 3.
+- The three-bar truss now reports both stresses. The clutch brake (RC21)
+  uses all five integer variables specified in section 2.3.7. The encoded
+  upper bounds allow truncation to `[80, 110, 3, 1000, 9]`.
 - The planetary gear reads all seven tooth and planet counts, then two
   module indices. Invalid triangles use the reference violation of one million.
 - The robot gripper (RC24) uses seven variables and seven inequalities.

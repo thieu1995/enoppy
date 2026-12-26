@@ -9,7 +9,8 @@
   See [CORRECTIONS.md](CORRECTIONS.md) for formula variants and references.
 - Implement the seven-variable RWCO robot gripper as `p24` and `RGP`.
   Repair planetary gears, heat exchangers, blending, reactor balances,
-  three-bar truss stress and pulley residuals.
+  process synthesis and design, three-bar truss stress, clutch brake
+  integer variables and pulley residuals.
 - Restore the spring stress limit and reject nonphysical platform designs.
   Rerun affected benchmarks before comparing with results from 0.1.1.
 

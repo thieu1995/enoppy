@@ -482,7 +482,7 @@ class TwoReactorProblem(Engineer):
 class ProcessSynthesis02Problem(Engineer):
     """
     Process design and synthesis problems
-    [x1, x2,..., x9]
+    [x1, x2,..., x7]
     Process synthesis problem 02
     """
     name = "Process synthesis 02 problem (Process design and synthesis problems)"
@@ -504,7 +504,7 @@ class ProcessSynthesis02Problem(Engineer):
         return np.array([f1])
 
     def get_ineq_cons(self, x):
-        g1 = np.sum(x[:5]) - 5
+        g1 = np.sum(x[:6]) - 5
         g2 = x[0]**2 + x[1]**2 + x[2]**2 + x[5]**3 - 5.5
         g3 = x[0] + x[3] - 1.2
         g4 = x[1] + x[4] - 1.8
@@ -519,8 +519,9 @@ class ProcessSynthesis02Problem(Engineer):
 class ProcessDesignProblem(Engineer):
     """
     Process design and synthesis problems
-    [x1, x2,..., x5]
-    Process design Problem
+    [x1, x2, x3, y1, y2]
+    Process design problem. See CORRECTIONS.md for differences between
+    the printed equations and the CEC 2020 implementation of RC13.
     """
     name = "Process design Problem (Process design and synthesis problems)"
     _integer_indices = (3, 4)
@@ -537,13 +538,16 @@ class ProcessDesignProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = -5.357854 * x[0] ** 2 + 0.835689 * x[3] * x[2] - 37.29329 * x[3] + 40792.141
+        x1, _, x3, y1, _ = x
+        f1 = 40792.141 - 5.357854 * x1**2 - 0.835689 * y1 * x3 - 37.29329 * y1
         return np.array([f1])
 
     def get_ineq_cons(self, x):
-        g1 = -92 + self.a[2] * x[3] * x[1] + self.a[0] + self.a[1] * x[3] * x[2] - self.a[3] * x[3] * x[2]
-        g2 = -110 + self.a[6] * x[3] * x[1] + self.a[4] + self.a[5] * x[4] * x[2] + self.a[7] * x[0]**2
-        g3 = self.a[8] + self.a[10] * x[3] * x[0] + self.a[9] * x[3] * x[2] - 25 + self.a[11] * x[0] * x[1]
+        x1, x2, x3, y1, y2 = x
+        a = self.a
+        g1 = a[0] + a[1] * y2 * x3 + a[2] * y1 * x2 - a[3] * y1**2 * x3 - 92
+        g2 = a[4] + a[5] * y2 * x3 + a[6] * y1 * x2 + a[7] * x1**2 - 110
+        g3 = a[8] + a[9] * y1 * x2 + a[10] * y1 * x1 + a[11] * x1 * x2 - 25
         return np.array([g1, g2, g3])
 
 
@@ -839,6 +843,7 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
     Multiple disk clutch brake design problem
     """
     name = "Multiple disk clutch brake design problem (Mechanical design problems)"
+    _integer_indices = (0, 1, 2, 3, 4)
 
     def __init__(self, f_penalty=None):
         super().__init__()
