@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+from numbers import Integral
+
 import numpy as np
 
 
@@ -27,6 +29,7 @@ class LabelEncoder:
         """
         self.unique_labels = np.unique(y)
         self.label_to_index = {label: i for i, label in enumerate(self.unique_labels)}
+        return self
 
     def transform(self, y):
         """
@@ -44,7 +47,10 @@ class LabelEncoder:
         """
         if self.unique_labels is None:
             raise ValueError("Label encoder has not been fit yet.")
-        return np.array([self.label_to_index[label] for label in y])
+        try:
+            return np.array([self.label_to_index[label] for label in y], dtype=int)
+        except KeyError as exc:
+            raise ValueError(f"Unknown label {exc.args[0]!r}") from exc
 
     def fit_transform(self, y):
         """Fit label encoder and return encoded labels.
@@ -78,4 +84,9 @@ class LabelEncoder:
         """
         if self.unique_labels is None:
             raise ValueError("Label encoder has not been fit yet.")
-        return np.array([self.unique_labels[i] if i in self.label_to_index.values() else "unknown" for i in y])
+        indices = list(y)
+        valid = [isinstance(i, Integral) and 0 <= i < len(self.unique_labels) for i in indices]
+        if all(valid):
+            return self.unique_labels[np.asarray(indices, dtype=int)]
+        # Keep numeric labels numeric when an unknown index is present.
+        return np.array([self.unique_labels[i] if ok else "unknown" for i, ok in zip(indices, valid)], dtype=object)

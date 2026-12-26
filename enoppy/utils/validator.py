@@ -4,92 +4,68 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-import operator
-import numpy as np
+from math import isfinite
+from numbers import Integral, Real
 
 
 def is_in_bound(value, bound):
-    ops = None
-    if type(bound) is tuple:
-        ops = operator.lt
-    elif type(bound) is list:
-        ops = operator.le
-    if bound[0] == float("-inf") and bound[1] == float("inf"):
-        return True
-    elif bound[0] == float("-inf") and ops(value, bound[1]):
-        return True
-    elif ops(bound[0], value) and bound[1] == float("inf"):
-        return True
-    elif ops(bound[0], value) and ops(value, bound[1]):
-        return True
-    return False
+    """Lists specify closed intervals and tuples specify open intervals."""
+    if not isinstance(bound, (list, tuple)) or len(bound) != 2:
+        raise ValueError("Expected a pair of bounds in a list or tuple.")
+    lower, upper = bound
+    if isinstance(bound, tuple):
+        return lower < value < upper
+    return lower <= value <= upper
 
 
 def is_str_in_list(value: str, my_list: list):
-    if type(value) == str and my_list is not None:
-        return True if value in my_list else False
-    return False
+    return isinstance(value, str) and my_list is not None and value in my_list
+
+
+def _is_number(value):
+    return isinstance(value, Real) and not isinstance(value, bool) and (isinstance(value, Integral) or isfinite(value))
 
 
 def check_int(name: str, value: int, bound=None):
-    if type(value) in [int, float]:
-        if bound is None:
-            return int(value)
-        elif is_in_bound(value, bound):
-            return int(value)
-    bound = "" if bound is None else f"and value should be in range: {bound}"
-    raise ValueError(f"'{name}' is an integer {bound}.")
+    if _is_number(value) and int(value) == value and (bound is None or is_in_bound(value, bound)):
+        return int(value)
+    limits = "" if bound is None else f" in {bound}"
+    raise ValueError(f"'{name}' must be an integer{limits}.")
 
 
-def check_float(name: str, value: int, bound=None):
-    if type(value) in [int, float]:
-        if bound is None:
-            return float(value)
-        elif is_in_bound(value, bound):
-            return float(value)
-    bound = "" if bound is None else f"and value should be in range: {bound}"
-    raise ValueError(f"'{name}' is a float {bound}.")
+def check_float(name: str, value: float, bound=None):
+    if _is_number(value) and (bound is None or is_in_bound(value, bound)):
+        return float(value)
+    limits = "" if bound is None else f" in {bound}"
+    raise ValueError(f"'{name}' must be a finite number{limits}.")
 
 
 def check_str(name: str, value: str, bound=None):
-    if type(value) is str:
-        if bound is None or is_str_in_list(value, bound):
-            return value
-    bound = "" if bound is None else f"and value should be one of this: {bound}"
-    raise ValueError(f"'{name}' is a string {bound}.")
+    if isinstance(value, str) and (bound is None or is_str_in_list(value, bound)):
+        return value
+    choices = "" if bound is None else f" in {bound}"
+    raise ValueError(f"'{name}' must be a string{choices}.")
 
 
 def check_bool(name: str, value: bool, bound=(True, False)):
-    if type(value) is bool:
-        if value in bound:
-            return value
-    bound = "" if bound is None else f"and value should be one of this: {bound}"
-    raise ValueError(f"'{name}' is a boolean {bound}.")
+    if isinstance(value, bool) and (bound is None or value in bound):
+        return value
+    raise ValueError(f"'{name}' must be an allowed boolean value.")
+
+
+def _check_tuple(name, values, bounds, check_item):
+    if not isinstance(values, (tuple, list)) or len(values) < 2:
+        raise ValueError(f"'{name}' must contain at least two values.")
+    if bounds is not None and len(bounds) != len(values):
+        raise ValueError(f"'{name}' needs one pair of bounds per value.")
+    for i, value in enumerate(values):
+        check_item(f"{name}[{i}]", value, None if bounds is None else bounds[i])
+    return values
 
 
 def check_tuple_int(name: str, values: tuple, bounds=None):
-    if type(values) in [tuple, list] and len(values) > 1:
-        value_flag = [type(item) == int for item in values]
-        if np.all(value_flag):
-            if bounds is not None and len(bounds) == len(values):
-                value_flag = [is_in_bound(item, bound) for item, bound in zip(values, bounds)]
-                if np.all(value_flag):
-                    return values
-            else:
-                return values
-    bounds = "" if bounds is None else f"and values should be in range: {bounds}"
-    raise ValueError(f"'{name}' are integer {bounds}.")
+    return _check_tuple(name, values, bounds, check_int)
 
 
 def check_tuple_float(name: str, values: tuple, bounds=None):
-    if type(values) in [tuple, list] and len(values) > 1:
-        value_flag = [type(item) in [int, float] for item in values]
-        if np.all(value_flag):
-            if bounds is not None and len(bounds) == len(values):
-                value_flag = [is_in_bound(item, bound) for item, bound in zip(values, bounds)]
-                if np.all(value_flag):
-                    return values
-            else:
-                return values
-    bounds = "" if bounds is None else f"and values should be in range: {bounds}"
-    raise ValueError(f"'{name}' are float {bounds}.")
+    return _check_tuple(name, values, bounds, check_float)
