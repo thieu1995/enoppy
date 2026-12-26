@@ -11,7 +11,7 @@ from enoppy.paper_based import ihaoavoa_2022
 
 def penalty_func(list_objs, list_cons):
     list_cons[list_cons < 0] = 0
-    return np.sum(list_objs) + 1e5*np.sum(list_cons**2)
+    return np.sum(list_objs) + 1e5 * np.sum(list_cons**2)
 
 
 prob = ihaoavoa_2022.TensionCompressionSpringProblem(penalty_func)

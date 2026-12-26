@@ -28,7 +28,7 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         self._n_eq_cons = 8
         self._n_cons = 8
         self._bounds = np.array([(0., 10.), (0., 200), (0., 100.), (0., 200.), (1000, 2000000),
-                        (0., 600.), (100, 600.), (100., 600.), (100., 900)])
+                                 (0., 600.), (100, 600.), (100., 600.), (100., 900)])
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -64,8 +64,8 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         self._n_objs = 1
         self._n_eq_cons = 9
         self._n_cons = 9
-        self._bounds = np.array([(10**4, 81.9*10**4), (10**4, 113.1*10**4), (10**4, 205*10**4), (0., 5.074*10**(-2)), (0., 5.074*10**(-2)),
-                        (0., 5.074*10**(-2)), (100, 200.), (100., 300.), (100., 300), (100., 300), (100, 400.)])
+        self._bounds = np.array([(10**4, 81.9 * 10**4), (10**4, 113.1 * 10**4), (10**4, 205 * 10**4), (0., 5.074 * 10**(-2)), (0., 5.074 * 10**(-2)),
+                                 (0., 5.074 * 10**(-2)), (100, 200.), (100., 300.), (100., 300), (100., 300), (100, 400.)])
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
@@ -209,16 +209,16 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         self._n_objs = 1
         self._n_eq_cons = 38
         self._n_cons = 38
-        bounds = [(0., 150), ]*20 + [(0., 1), ]*3 + [(0.85, 1), (0., 30), (0.85, 1), (0., 30), (0.85, 1), (0., 30), (0., 1),
-                                        (0.85, 1), (0., 30), (0., 1), (0., 1), (0., 30), (0., 1), (0., 30)] + [(0., 1), ]*11
+        bounds = [(0., 150), ] * 20 + [(0., 1), ] * 3 + [(0.85, 1), (0., 30), (0.85, 1), (0., 30), (0.85, 1), (0., 30), (0., 1),
+                                                         (0.85, 1), (0., 30), (0., 1), (0., 1), (0., 30), (0., 1), (0., 30)] + [(0., 1), ] * 11
         self._bounds = np.array(bounds)
         self.c = np.array([[0.23947, 0.75835], [-0.0139904, -0.0661588], [0.0093514, 0.0338147],
-                      [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
+                           [0.0077308, 0.0373349], [-0.0005719, 0.0016371], [0.0042656, 0.0288996]])
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
         f1 = self.c[0, 0] + (self.c[1, 0] + self.c[2, 0] * x[23] + self.c[3, 0] * x[27] + self.c[4, 0] * x[32] + self.c[5, 0] * x[33]) * x[4] + \
-             self.c[0, 1] + (self.c[1, 1] + self.c[2, 1] * x[25] + self.c[3, 1] * x[30] + self.c[4, 1] * x[37] + self.c[5, 1] * x[38]) * x[12]
+            self.c[0, 1] + (self.c[1, 1] + self.c[2, 1] * x[25] + self.c[3, 1] * x[30] + self.c[4, 1] * x[37] + self.c[5, 1] * x[38]) * x[12]
         return np.array([f1])
 
     def get_eq_cons(self, x):
@@ -428,7 +428,7 @@ class ProcessFlowSheetingProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = 5 * (x[0] - 0.5) ** 2 + 0.8 -0.7 * x[2]
+        f1 = 5 * (x[0] - 0.5) ** 2 + 0.8 - 0.7 * x[2]
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -455,7 +455,7 @@ class TwoReactorProblem(Engineer):
         self._n_eq_cons = 5
         self._n_ineq_cons = 4
         self._n_cons = 9
-        bounds = [(0., 100.), ] * 6 + [(0., 1.99), ]*2
+        bounds = [(0., 100.), ] * 6 + [(0., 1.99), ] * 2
         self._bounds = np.array(bounds)
         self.check_penalty_func(f_penalty)
 
@@ -465,17 +465,17 @@ class TwoReactorProblem(Engineer):
 
     def get_eq_cons(self, x):
         h1 = x[6] + x[7] - 1
-        h2 = x[2] - 0.9*(1 - np.exp(-0.5*x[4]))*x[0]
-        h3 = x[3] - 0.8*(1 - np.exp(-0.4*x[5]))*x[1]
+        h2 = x[2] - 0.9 * (1 - np.exp(-0.5 * x[4])) * x[0]
+        h3 = x[3] - 0.8 * (1 - np.exp(-0.4 * x[5])) * x[1]
         h4 = x[2] + x[3] - 10
-        h5 = x[2]*x[6] + x[3]*x[7] - 10
+        h5 = x[2] * x[6] + x[3] * x[7] - 10
         return np.array([h1, h2, h3, h4, h5])
 
     def get_ineq_cons(self, x):
-        g1 = x[4] - 10*x[6]
-        g2 = x[5] - 10*x[7]
-        g3 = x[0] - 20*x[6]
-        g4 = x[1] - 20*x[7]
+        g1 = x[4] - 10 * x[6]
+        g2 = x[5] - 10 * x[7]
+        g3 = x[0] - 20 * x[6]
+        g4 = x[1] - 20 * x[7]
         return np.array([g1, g2, g3, g4])
 
 
@@ -495,12 +495,12 @@ class ProcessSynthesis02Problem(Engineer):
         self._n_objs = 1
         self._n_ineq_cons = 9
         self._n_cons = 9
-        bounds = [(0., 100.), ]*3 + [(0., 1.99), ]*4
+        bounds = [(0., 100.), ] * 3 + [(0., 1.99), ] * 4
         self._bounds = np.array(bounds)
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = (1-x[3])**2 + (1-x[4])**2 + (1-x[5])**2 - np.log(1 + x[6]) + (1 - x[0])**2 + (2-x[1])**2 + (3-x[2])**2
+        f1 = (1 - x[3])**2 + (1 - x[4])**2 + (1 - x[5])**2 - np.log(1 + x[6]) + (1 - x[0])**2 + (2 - x[1])**2 + (3 - x[2])**2
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -537,13 +537,13 @@ class ProcessDesignProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = -5.357854 * x[0] ** 2 + 0.835689 * x[3]*x[2] - 37.29329 * x[3] + 40792.141
+        f1 = -5.357854 * x[0] ** 2 + 0.835689 * x[3] * x[2] - 37.29329 * x[3] + 40792.141
         return np.array([f1])
 
     def get_ineq_cons(self, x):
-        g1 = -92 + self.a[2]*x[3]*x[1] + self.a[0] + self.a[1]*x[3]*x[2] - self.a[3]*x[3]*x[2]
-        g2 = -110 + self.a[6]*x[3]*x[1] + self.a[4] + self.a[5]*x[4]*x[2] + self.a[7]*x[0]**2
-        g3 = self.a[8] + self.a[10]*x[3]*x[0] + self.a[9]*x[3]*x[2] - 25 + self.a[11]*x[0]*x[1]
+        g1 = -92 + self.a[2] * x[3] * x[1] + self.a[0] + self.a[1] * x[3] * x[2] - self.a[3] * x[3] * x[2]
+        g2 = -110 + self.a[6] * x[3] * x[1] + self.a[4] + self.a[5] * x[4] * x[2] + self.a[7] * x[0]**2
+        g3 = self.a[8] + self.a[10] * x[3] * x[0] + self.a[9] * x[3] * x[2] - 25 + self.a[11] * x[0] * x[1]
         return np.array([g1, g2, g3])
 
 
@@ -564,7 +564,7 @@ class MultiProductBatchPlantProblem(Engineer):
         self._n_ineq_cons = 13
         self._n_cons = 13
         self._bounds = np.array([
-            (1, 3.99), (1, 3.99), (1, 3.99), (250, 2500), (250, 2500), (250, 2500), (20/3, 20), (16/3, 16), (40, 700), (10, 450)
+            (1, 3.99), (1, 3.99), (1, 3.99), (250, 2500), (250, 2500), (250, 2500), (20 / 3, 20), (16 / 3, 16), (40, 700), (10, 450)
         ])
         self.S = np.array([[2, 3, 4], [4, 6, 3]])
         self.t = np.array([[8, 20, 8], [16, 4, 4]])
@@ -588,7 +588,7 @@ class MultiProductBatchPlantProblem(Engineer):
         g4 = self.S[1, 0] * B2 - V1
         g5 = self.S[1, 1] * B2 - V2
         g6 = self.S[1, 2] * B2 - V3
-        g7 = self.Q1*TL1/B1 + self.Q2*TL2/B2 - self.H
+        g7 = self.Q1 * TL1 / B1 + self.Q2 * TL2 / B2 - self.H
         g8 = self.t[0, 0] - N1 * TL1
         g9 = self.t[0, 1] - N2 * TL1
         g10 = self.t[0, 2] - N3 * TL1
@@ -620,7 +620,7 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
 
     def get_objs(self, x):
         f1 = 0.7854 * x[0] * x[1] ** 2 * (3.3333 * x[2] ** 2 + 14.9334 * x[2] - 43.0934) - 1.508 * x[0] * (x[5] ** 2 + x[6] ** 2) + \
-         7.477 * (x[5] ** 3 + x[6] ** 3) + 0.7854 * (x[3] * x[5] ** 2 + x[4] * x[6] ** 2)
+            7.477 * (x[5] ** 3 + x[6] ** 3) + 0.7854 * (x[3] * x[5] ** 2 + x[4] * x[6] ** 2)
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -658,10 +658,10 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
 
     def get_objs(self, x):
         f1 = 63098.88 * x[1] * x[3] * x[11] + 5441.5 * x[1] ** 2 * x[11] + 115055.5 * x[1] ** 1.664 * x[5] + 6172.27 * x[1] ** 2 * x[5] + \
-         63098.88 * x[0] * x[2] * x[10] + 5441.5 * x[0] ** 2 * x[10] + 115055.5 * x[0] ** 1.664 * x[4] + 6172.27 * x[0] ** 2 * x[4] + \
-         140.53 * x[0] * x[10] + 281.29 * x[2] * x[10] + 70.26 * x[0] ** 2 + 281.29 * x[0] * x[2] + 281.29 * x[2] ** 2 + \
-         14437 * x[7] ** 1.8812 * x[11] ** 0.3424 * x[9] * x[13] ** (-1) * x[0] ** 2 * \
-         x[6] * x[8] ** (-1) + 20470.2 * x[6] ** (2.893) * x[10] ** 0.316 * x[0] ** 2
+            63098.88 * x[0] * x[2] * x[10] + 5441.5 * x[0] ** 2 * x[10] + 115055.5 * x[0] ** 1.664 * x[4] + 6172.27 * x[0] ** 2 * x[4] + \
+            140.53 * x[0] * x[10] + 281.29 * x[2] * x[10] + 70.26 * x[0] ** 2 + 281.29 * x[0] * x[2] + 281.29 * x[2] ** 2 + \
+            14437 * x[7] ** 1.8812 * x[11] ** 0.3424 * x[9] * x[13] ** (-1) * x[0] ** 2 * \
+            x[6] * x[8] ** (-1) + 20470.2 * x[6] ** (2.893) * x[10] ** 0.316 * x[0] ** 2
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -880,7 +880,7 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = Prz - self.pmax
         gx[1] = Prz * Vsr - self.pmax * self.Vsrmax
-        gx[2] = x[0] + self.delR -x[1]
+        gx[2] = x[0] + self.delR - x[1]
         gx[3] = (x[4] + 1) * (x[2] + self.delta) - self.Lmax
         gx[4] = self.s * self.Ms - Mh
         gx[5] = -T
@@ -995,8 +995,8 @@ class StepConePulleyProblem(Engineer):
         d3 = x[2] * 1e-3
         d4 = x[3] * 1e-3
         w = x[4] * 1e-3
-        f1 = self.rho * w * np.pi / 4 * (d1 ** 2 * (1 + (self.N1 / self.N) ** 2) + d2 ** 2 * (1 + (self.N2 / self.N) ** 2) +
-                                    d3 ** 2 * (1 + (self.N3 / self.N) ** 2) + d4 ** 2 * (1 + (self.N4 / self.N) ** 2))
+        f1 = self.rho * w * np.pi / 4 * (d1 ** 2 * (1 + (self.N1 / self.N) ** 2) + d2 ** 2 * (1 + (self.N2 / self.N) ** 2)
+                                         + d3 ** 2 * (1 + (self.N3 / self.N) ** 2) + d4 ** 2 * (1 + (self.N4 / self.N) ** 2))
         return np.array([f1, ])
 
     def get_eq_cons(self, x):

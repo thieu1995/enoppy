@@ -117,7 +117,7 @@ class CompressionSpringProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = (x[2] + 2)*x[1]*x[0]**2
+        f1 = (x[2] + 2) * x[1] * x[0]**2
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -146,8 +146,8 @@ class SpeedReducerProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = 0.7854*x[0]*x[1]**2*(3.3333*x[2]**2 + 14.9334*x[2] - 43.0934) - 1.508*x[0]*(x[5]**2 + x[6]**2) +\
-            7.4777*(x[5]**3 + x[6]**3) + 0.7854*(x[3]*x[5]**2 + x[4]*x[6]**2)
+        f1 = 0.7854 * x[0] * x[1]**2 * (3.3333 * x[2]**2 + 14.9334 * x[2] - 43.0934) - 1.508 * x[0] * (x[5]**2 + x[6]**2) +\
+            7.4777 * (x[5]**3 + x[6]**3) + 0.7854 * (x[3] * x[5]**2 + x[4] * x[6]**2)
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -186,7 +186,7 @@ class ThreeBarTrussProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = (2*np.sqrt(2)*x[0] + x[1]) * self.L
+        f1 = (2 * np.sqrt(2) * x[0] + x[1]) * self.L
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -214,7 +214,7 @@ class GearTrainProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = (1. / 6.931 - x[2]*x[1] / (x[0] * x[3]))**2
+        f1 = (1. / 6.931 - x[2] * x[1] / (x[0] * x[3]))**2
         return np.array([f1])
 
     def amend_position(self, x, lb=None, ub=None):
@@ -245,7 +245,7 @@ class CantileverBeamProblem(Engineer):
         return np.array([f1])
 
     def get_ineq_cons(self, x):
-        g1 = 61./x[0]**3 + 37./x[1]**3 + 19./x[2]**3 + 7./x[3]**3 + 1./x[4]**3 - 1
+        g1 = 61. / x[0]**3 + 37. / x[1]**3 + 19. / x[2]**3 + 7. / x[3]**3 + 1. / x[4]**3 - 1
         return np.array([g1, ])
 
 
@@ -266,13 +266,13 @@ class IBeamProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = 500. / ( (x[2]*(x[1]-2*x[3])**3)/12 + (x[0]*x[3]**3/6) + 2*x[0]*x[3]*(x[1] - x[3])**2 )
+        f1 = 500. / ((x[2] * (x[1] - 2 * x[3])**3) / 12 + (x[0] * x[3]**3 / 6) + 2 * x[0] * x[3] * (x[1] - x[3])**2)
         return np.array([f1])
 
     def get_ineq_cons(self, x):
         g1 = 2 * x[0] * x[2] + x[2] * (x[1] - 2 * x[3]) - 300
         g2 = (18 * x[1] * 10 ** 4) / (x[2] * (x[1] - 2 * x[3]) ** 3 + 2 * x[0] * x[2] * (4 * x[3] ** 2 + 3 * x[1] * (x[1] - 2 * x[3]))) + \
-             15 * x[0] * 10 ** 3 / ((x[1] - 2 * x[3]) * x[2] ** 2 + 2 * x[2] * x[0] ** 3) - 56
+            15 * x[0] * 10 ** 3 / ((x[1] - 2 * x[3]) * x[2] ** 2 + 2 * x[2] * x[0] ** 3) - 56
         return np.array([g1, g2])
 
 
@@ -299,7 +299,7 @@ class TubularColumnProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = 9.8*x[0]*x[1] + 2*x[0]
+        f1 = 9.8 * x[0] * x[1] + 2 * x[0]
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -335,7 +335,7 @@ class PistonLeverProblem(Engineer):
     def get_objs(self, x):
         L1 = np.sqrt((x[3] - x[1]) ** 2 + x[0] ** 2)
         L2 = np.sqrt((x[3] * np.sin(self.theta) + x[0]) ** 2 + (x[1] - x[3] * np.cos(self.theta)) ** 2)
-        f1 = 0.25*np.pi*x[2]**2 * (L2 - L1)
+        f1 = 0.25 * np.pi * x[2]**2 * (L2 - L1)
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -366,7 +366,7 @@ class CorrugatedBulkheadProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def get_objs(self, x):
-        f1 = 5.885*x[3]*(x[0] + x[2]) / (x[0] + np.sqrt(np.abs(x[2]**2 - x[1]**2)))
+        f1 = 5.885 * x[3] * (x[0] + x[2]) / (x[0] + np.sqrt(np.abs(x[2]**2 - x[1]**2)))
         return np.array([f1])
 
     def get_ineq_cons(self, x):
@@ -404,7 +404,7 @@ class ReinforcedConcreateBeamProblem(Engineer):
         return x
 
     def get_objs(self, x):
-        f1 = 2.9*x[0] + 0.6*x[1]*x[2]
+        f1 = 2.9 * x[0] + 0.6 * x[1] * x[2]
         return np.array([f1])
 
     def get_ineq_cons(self, x):
