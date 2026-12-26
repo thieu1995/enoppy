@@ -18,8 +18,8 @@ print(p1.ub)
 
 x0 = p1.create_solution()
 print(x0)
-x0 = p1.amend_position(x0)
+design = p1.amend_position(x0)
 
-print(p1.get_objs(x0))
-print(p1.get_cons(x0))
+print(p1.get_objs(design))
+print(p1.get_cons(design))
 print(p1.evaluate(x0))

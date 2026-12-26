@@ -24,6 +24,10 @@ The tests in `tests/paper_based` cover these decisions.
 
 ## IHAOAVOA (items 7–9 and [issue #4](https://github.com/thieu1995/enoppy/issues/4))
 
+- Section 5.1 prints a strictly positive stress ratio for every spring
+  with a coil diameter larger than its wire diameter. To allow feasible
+  springs, the second residual subtracts the unit stress limit, as in
+  [CEC 2020 problem 17](https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation).
 - [Xiao et al., sections 5.3–5.5](https://doi.org/10.3934/mbe.2022512)
   give a unit offset for the cantilever constraint and 0.7854 for the
   reducer cost. The second shaft stress uses a positive 157.5 million

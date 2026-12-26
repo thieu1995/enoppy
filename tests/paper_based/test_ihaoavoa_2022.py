@@ -3,6 +3,13 @@ import numpy as np
 from enoppy.paper_based import ihaoavoa_2022
 
 
+def test_positive_diameter_spring_can_be_feasible():
+    p = ihaoavoa_2022.TCSP()
+    x = [0.06, 0.5, 8]
+    assert (p.get_cons(x) <= 0).all()
+    np.testing.assert_allclose(p.evaluate(x), [0.018])
+
+
 def test_speed_reducer_issue_4():
     problem = ihaoavoa_2022.SpeedReducerProblem()
     x = [3.5, 0.7, 17.0002, 7.30091, 7.82289, 3.35022, 5.28669]

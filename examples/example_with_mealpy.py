@@ -19,4 +19,4 @@ problem = {
 ## Run the algorithm
 model = SMA.OriginalSMA(epoch=100, pop_size=50, pr=0.03)
 g_best = model.solve(problem)
-print(f"Best solution: {g_best.solution}, Best fitness: {g_best.target.fitness}")
+print(f"Best solution: {prob.amend_position(g_best.solution)}, Best fitness: {g_best.target.fitness}")

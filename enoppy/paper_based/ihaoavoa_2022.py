@@ -31,7 +31,7 @@ class TensionCompressionSpringProblem(Engineer):
 
     def get_ineq_cons(self, x):
         g1 = 1 - (x[1]**3 * x[2]) / (71785 * x[0]**4)
-        g2 = (4 * x[1]**2 - x[0] * x[1]) / (12566 * (x[1] * x[0]**3 - x[0]**4)) + 1. / (5108 * x[0]**2)
+        g2 = (4 * x[1]**2 - x[0] * x[1]) / (12566 * (x[1] * x[0]**3 - x[0]**4)) + 1. / (5108 * x[0]**2) - 1
         g3 = 1 - 140.45 * x[0] / (x[1]**2 * x[2])
         g4 = (x[0] + x[1]) / 1.5 - 1
         return np.array([g1, g2, g3, g4])
