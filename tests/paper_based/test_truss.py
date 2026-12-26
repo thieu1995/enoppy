@@ -40,3 +40,16 @@ def test_ten_bar_loads_and_units():
     assert 10 * (stress[0, 5] + stress[0, 8] / np.sqrt(2)) == pytest.approx(100)
     assert abs(stress[0, 1] + stress[0, 9] / np.sqrt(2)) < 1e-10
     assert motion[0, 3] < 0
+
+
+def test_seventeen_bar_free_end():
+    p = truss.SeventeenBarTrussProblem()
+    x = np.full(17, 10.0)
+    # Seven diagonals and ten horizontal/vertical members. The last joint
+    # connects only to bars 13 and 14, whose forces follow from statics.
+    assert p.get_objs(x)[0] == pytest.approx(0.268 * 1000 * (10 + 7 * np.sqrt(2)))
+    stress, displacement = p.responses(x)
+    np.testing.assert_allclose(stress[0, 12:14], [10 * np.sqrt(2), -10])
+    assert displacement[0, -1] == pytest.approx(-1.659829847)
+    assert p.get_cons(x).max() < 0
+    assert p.get_cons(p.lb).max() > 0

@@ -1,7 +1,8 @@
-"""Continuous sizing under static loads for the 10-, 25- and 72-bar trusses.
+"""Continuous sizing under static loads for the 10-, 17-, 25- and 72-bar trusses.
 
-Geometry, material properties, load cases and area groups follow Figures 2,
-4 and 6 of https://doi.org/10.3390/math8071087. Units are inches, kips and ksi.
+The first four designs in https://doi.org/10.32604/cmes.2022.020819 and an
+additional 10-bar loading from https://doi.org/10.3390/math8071087.
+Units are inches, kips and ksi.
 """
 
 from abc import abstractmethod
@@ -17,6 +18,8 @@ class _StaticTruss(_FixedProblem):
     differentiable = False
     _tension = 25
     _compression = 25
+    _density = 0.1
+    _modulus = 10000
 
     @abstractmethod
     def _structure(self):
@@ -40,15 +43,15 @@ class _StaticTruss(_FixedProblem):
         self._compatibility = rows[:, :self._forces.shape[1]]
 
     def get_objs(self, x):
-        """Return weight in pounds with density 0.1 lb per cubic inch."""
-        return np.array([0.1 * (self._length @ x[self._groups])])
+        """Return weight in pounds."""
+        return np.array([self._density * (self._length @ x[self._groups])])
 
     def responses(self, x):
         """Return axial stresses and free displacements, one row per load case."""
         strain_map = self._compatibility / self._length[:, None]
-        stiffness = self._compatibility.T @ ((10000 * x[self._groups])[:, None] * strain_map)
+        stiffness = self._compatibility.T @ ((self._modulus * x[self._groups])[:, None] * strain_map)
         displacement = np.linalg.solve(stiffness, self._forces.T).T
-        return 10000 * (displacement @ strain_map.T), displacement
+        return self._modulus * (displacement @ strain_map.T), displacement
 
     def get_ineq_cons(self, x):
         stress, displacement = self.responses(x)
@@ -61,7 +64,6 @@ class TenBarTrussProblem(_StaticTruss):
     """Planar ten-bar cantilever with one of two alternative static load cases."""
 
     name = "Ten-bar planar truss"
-    _limits = ((0.1, 35),) * 10
     _monitored = range(8)
     _deflection = 2
 
@@ -69,6 +71,7 @@ class TenBarTrussProblem(_StaticTruss):
         if case not in (1, 2):
             raise ValueError("case must be 1 or 2")
         self.case = case
+        self._limits = ((0.1, 33.5 if case == 1 else 35),) * 10
         super().__init__(f_penalty)
         self.paras["case"] = case
 
@@ -80,11 +83,32 @@ class TenBarTrussProblem(_StaticTruss):
         return nodes, bars, [1] * 10, forces
 
 
+class SeventeenBarTrussProblem(_StaticTruss):
+    """Four-bay planar cantilever under a 100 kip vertical tip load."""
+
+    name = "Seventeen-bar planar truss"
+    _limits = ((0.1, 33.5),) * 17
+    _monitored = range(14)
+    _deflection = 2
+    _tension = _compression = 50
+    _density = 0.268
+    _modulus = 30000
+
+    def _structure(self):
+        # Node order 3 through 9 followed by supports 1 and 2 in Figure 10.
+        nodes = 100 * np.array([[1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [0, 0], [0, 1]])
+        bars = [(8, 1), (8, 0), (7, 0), (0, 1), (1, 3), (1, 2), (0, 2), (2, 3),
+                (3, 5), (3, 4), (2, 4), (4, 5), (5, 6), (4, 6), (7, 1), (0, 3), (2, 5)]
+        forces = np.zeros((1, 7, 2))
+        forces[0, 6, 1] = -100
+        return nodes, bars, [1] * 17, forces
+
+
 class TwentyFiveBarTrussProblem(_StaticTruss):
     """Spatial tower with eight area groups, two load cases and asymmetric stress limits."""
 
     name = "Twenty-five-bar spatial truss"
-    _limits = ((0.01, 3.4),) * 8
+    _limits = ((0.01, 3.5),) * 8
     _monitored = range(18)
     _deflection = 0.35
     _tension = 40
@@ -108,7 +132,7 @@ class SeventyTwoBarTrussProblem(_StaticTruss):
     """Four-story tower with sixteen area groups and horizontal top displacement limits."""
 
     name = "Seventy-two-bar spatial truss"
-    _limits = ((0.1, 4),) * 16
+    _limits = ((0.01, 4),) * 16
     _monitored = (0, 1, 3, 4, 6, 7, 9, 10)
     _deflection = 0.25
 
