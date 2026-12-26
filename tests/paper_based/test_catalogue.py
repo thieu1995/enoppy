@@ -15,7 +15,7 @@ def problem_classes():
     for info in iter_modules(paper_based.__path__, paper_based.__name__ + "."):
         module = import_module(info.name)
         for name, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == info.name and cls.__name__ == name and issubclass(cls, Engineer):
+            if cls.__module__ == info.name and cls.__name__ == name and issubclass(cls, Engineer) and not inspect.isabstract(cls):
                 yield pytest.param(cls, id=f"{info.name.split('.')[-1]}.{name}")
 
 
