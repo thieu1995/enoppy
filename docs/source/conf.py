@@ -4,24 +4,12 @@
 # list see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-# -- Path setup --------------------------------------------------------------
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
-# import os
-# import sys
-# sys.path.insert(0, os.path.abspath('.'))
-
-import sphinx_rtd_theme
-import os
+from pathlib import Path
+from runpy import run_path
 import sys
 
-sys.path.insert(0, os.path.abspath('.'))
-sys.path.insert(0, os.path.abspath('../../'))
-sys.path.insert(1, os.path.abspath('../../enoppy'))
-
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root))
 
 # -- Project information -----------------------------------------------------
 
@@ -30,7 +18,7 @@ copyright = '2023, Thieu'
 author = 'Thieu'
 
 # The full version, including alpha/beta/rc tags
-release = '0.1.1'
+release = run_path(str(root / "enoppy" / "_version.py"))["__version__"]
 
 
 # -- General configuration ---------------------------------------------------
@@ -60,10 +48,3 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 # a list of builtin themes.
 #
 html_theme = 'sphinx_rtd_theme'
-
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
-
-# Add any paths that contain custom static files (such as style sheets) here,
-# relative to this directory. They are copied after the builtin static files,
-# so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']

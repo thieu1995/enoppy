@@ -1,109 +1,73 @@
-===========
-Quick Start
+Quick start
 ===========
 
-------------
 Installation
 ------------
 
-* Install the `current PyPI release <https://pypi.python.org/pypi/enoppy />`_::
+Install the current PyPI release with ``python -m pip install enoppy``.
+For a development checkout, run ``python -m pip install -r requirements.txt``
+in the repository root. The MEALPY example requires the optional
+``python -m pip install ".[examples]"`` extra.
 
-   $ pip install enoppy==0.1.1
+Evaluate a design
+-----------------
 
+Each paper has its own module. Select the module explicitly because similar
+problems can use different objective functions, constraints or bounds.
 
-* Install directly from source code::
-
-   $ git clone https://github.com/thieu1995/enoppy.git
-   $ cd enoppy
-   $ python setup.py install
-
-
----------------
-Lib's structure
----------------
-
-Current's structure::
-
-   docs
-   examples
-   enoppy
-      paper_based
-         pdo_2022.py
-         rwco_2020.py
-      problem_based
-         chemical.py
-         mechanism.py
-      utils
-         validator.py
-         visualize.py
-      __init__.py
-      engineer.py
-   README.md
-   setup.py
-
-
------
-Usage
------
-
-After installation, you can import ENOPPY as any other Python module::
-
-   $ python
-   >>> import enoppy
-   >>> enoppy.__version__
-
-
-Let's go through some examples.
-
---------
-Examples
---------
-
-How to get the problem and use it::
+.. code-block:: python
 
    from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
-   # SRP = SpeedReducerProblem
-   # SP = SpringProblem
-   # HTBP = HydrostaticThrustBearingProblem
-   # VPP = VibratingPlatformProblem
-   # CSP = CarSideImpactProblem
-   # WRMP = WaterResourceManagementProblem
-   # BCP = BulkCarriersProblem
-   # MPBPP = MultiProductBatchPlantProblem
 
-   srp_prob = SpeedReducerProblem()
-   print("Lower bound for this problem: ", srp_prob.lb)
-   print("Upper bound for this problem: ", srp_prob.ub)
-   x0 = srp_prob.create_solution()
-   print("Get the objective values of x0: ", srp_prob.get_objs(x0))
-   print("Get the constraint values of x0: ", srp_prob.get_cons(x0))
-   print("Evaluate with default penalty function: ", srp_prob.evaluate(x0))
+   problem = SpeedReducerProblem()
+   candidate = problem.create_solution()
+   design = problem.amend_position(candidate)
+   print(problem.get_objs(design))
+   print(problem.get_cons(design))
+   print(problem.evaluate(candidate))
 
+The bounds describe the optimizer's candidate vector. The decoded design
+may use integer counts or actual values from a table. Pass the original
+candidate to ``evaluate``, which performs its own decoding. For example,
+the first variable of ``SpringProblem`` is a wire diameter index. Passing
+the decoded diameter back to ``evaluate`` would interpret it as another index.
 
-Design my own penalty function::
+Constraints and penalties
+-------------------------
+
+``get_cons`` returns the equality residuals ``abs(h) - epsilon`` followed by
+the inequality residuals ``g``. All residuals must be nonpositive for a
+feasible design. The default score adds ``w`` times the sum of the positive
+residuals to every objective. It returns an array even for a single objective.
+A nonfinite objective or constraint yields positive infinity.
+
+A custom penalty receives the raw arrays and can return a scalar. Handle
+nonfinite inputs if the problem has singular points.
+
+.. code-block:: python
 
    import numpy as np
    from enoppy.paper_based.moeosma_2023 import HTBP
-   # HTBP = HydrostaticThrustBearingProblem
 
-   def penalty_func(list_objectives, list_constraints):
-      list_constraints[list_constraints < 0] = 0
-      return np.sum(list_objectives) + 1e5 * np.sum(list_constraints**2)
+   def penalty(objectives, constraints):
+       if not (np.isfinite(objectives).all() and np.isfinite(constraints).all()):
+           return np.inf
+       violations = np.maximum(0, constraints)
+       return objectives.sum() + 1e5 * (violations ** 2).sum()
 
-   htbp_prob = HTBP(f_penalty=penalty_func)
-   print("Lower bound for this problem: ", htbp_prob.lb)
-   print("Upper bound for this problem: ", htbp_prob.ub)
-   x0 = htbp_prob.create_solution()
-   print("Get the objective values of x0: ", htbp_prob.get_objs(x0))
-   print("Get the constraint values of x0: ", htbp_prob.get_cons(x0))
-   print("Evaluate with default penalty function: ", htbp_prob.evaluate(x0))
+   problem = HTBP(f_penalty=penalty)
+   print(problem.evaluate([7, 6, 6e-6, 5]))
 
+Adding a benchmark
+------------------
 
-For more usage examples please look at [examples](/examples) folder.
+Derive the class from ``enoppy.engineer.Engineer`` in the relevant module
+under ``enoppy/paper_based``. Define its bounds, dimensions and objective
+and constraint counts. Implement ``get_objs``, ``get_eq_cons`` and
+``get_ineq_cons`` for the quantities present. Each returns a 1D NumPy array.
+Use ``_integer_indices`` for discrete counts or override ``amend_position``
+for other encodings. Register the optional penalty with ``check_penalty_func``.
 
-
-.. toctree::
-   :maxdepth: 4
-
-.. toctree::
-   :maxdepth: 4
+The catalogue test discovers new problem classes automatically. Add a
+numerical regression test from the relevant paper and record any differences
+between its equations and reference implementation in ``CORRECTIONS.md``.

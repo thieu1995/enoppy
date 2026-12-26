@@ -17,15 +17,6 @@ class Engineer(ABC):
 
     Attributes
     ----------
-    bounds : list
-        The lower/upper bounds of the problem. This a 2D-matrix of [lower, upper] array that contain the lower and upper bounds.
-        By default, each problem has its own bounds. But user can try to put different bounds to test the problem.
-    n_dims : int
-        The number of decision variables, equal to the number of bounds.
-    lb : np.ndarray
-        The lower bounds for the problem
-    ub : np.ndarray
-        The upper bounds for the problem
     f_global : float
         The global optimum of the evaluated function.
     x_global : np.ndarray

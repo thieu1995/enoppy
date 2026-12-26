@@ -1,3 +1,33 @@
+# Version 1.0.0 (unreleased)
+
+## Benchmark results
+
+- Correct the speed reducer coefficient and second shaft stress reported in
+  [#4](https://github.com/thieu1995/enoppy/issues/4). The example has a small
+  stress violation, so its penalized score differs from its objective.
+- Incorporate the review from [#5](https://github.com/thieu1995/enoppy/pull/5).
+  See [CORRECTIONS.md](CORRECTIONS.md) for formula variants and references.
+- Implement the seven-variable RWCO robot gripper as `p24` and `RGP`.
+  Repair planetary gears, heat exchangers, blending, reactor balances,
+  three-bar truss stress and pulley residuals.
+- Restore the spring stress limit and reject nonphysical platform designs.
+  Rerun affected benchmarks before comparing with results from 0.1.1.
+
+## Compatibility
+
+- Pass the original optimizer candidate to `evaluate`. All problem classes
+  now decode their discrete variables automatically without changing the input.
+  Pass the result of `amend_position` to `get_objs` and `get_cons` for raw values.
+- The MOEOSMA batch plant exposes ten individual constraints. Its previous
+  declaration of three combined constraints could not be evaluated.
+- Constraint counts now include zero for missing types. The default penalty
+  uses floating point and returns positive infinity for undefined designs.
+  Malformed and nonfinite input vectors raise `ValueError` before counting an evaluation.
+- Validators reject fractional integers, nonfinite numbers and incomplete bounds.
+  Unknown labels raise `ValueError` during encoding.
+- NumPy and SciPy are the runtime dependencies. Install `enoppy[examples]`
+  for MEALPY. The core library no longer installs OPFUNU.
+- Add catalogue, numerical and packaging checks across Python versions.
 
 # Version 0.1.1
 

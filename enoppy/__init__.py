@@ -8,6 +8,6 @@
 
 from . import utils
 from .engineer import Engineer
+from ._version import __version__
 
-__version__ = "0.1.1"
 __all__ = ["Engineer", "utils", "__version__"]

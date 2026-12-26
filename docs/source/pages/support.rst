@@ -35,23 +35,9 @@ Important links
 * Official document: https://enoppy.readthedocs.io/
 * Download releases: https://pypi.org/project/enoppy/
 * Issue tracker: https://github.com/thieu1995/enoppy/issues
-* Notable changes log: https://github.com/thieu1995/enoppy/blob/master/ChangeLog.md
-* Examples with different meapy version: https://github.com/thieu1995/enoppy/blob/master/EXAMPLES.md
+* Notable changes log: https://github.com/thieu1995/enoppy/blob/main/ChangeLog.md
+* Examples with MEALPY and SciPy: https://github.com/thieu1995/enoppy/tree/main/examples
 * Join our telegram community: [link](https://t.me/+fRVCJGuGJg1mNDg1)
-
-* This project also related to my another projects which are "meta-heuristics" and "neural-network", check it here
-	* https://github.com/thieu1995/mealpy
-	* https://github.com/thieu1995/permetrics
-    * https://github.com/thieu1995/opfunu
-    * https://github.com/thieu1995/metaheuristics
-    * https://github.com/thieu1995/MetaCluster
-    * https://github.com/thieu1995/pfevaluator
-    * https://github.com/thieu1995/IntelELM
-    * https://github.com/thieu1995/MetaPerceptron
-    * https://github.com/thieu1995/GrafoRVFL
-    * https://github.com/thieu1995/reflame
-    * https://github.com/aiir-team
-
 
 =======
 License

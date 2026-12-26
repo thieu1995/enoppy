@@ -6,10 +6,10 @@
 Welcome to ENOPPY's documentation!
 ==================================
 
-.. image:: https://img.shields.io/badge/release-0.1.1-yellow.svg
+.. image:: https://img.shields.io/github/v/release/thieu1995/enoppy.svg
    :target: https://github.com/thieu1995/enoppy/releases
 
-.. image:: https://img.shields.io/pypi/wheel/gensim.svg
+.. image:: https://img.shields.io/pypi/wheel/enoppy.svg
    :target: https://pypi.python.org/pypi/enoppy
 
 .. image:: https://badge.fury.io/py/enoppy.svg
@@ -58,22 +58,14 @@ Welcome to ENOPPY's documentation!
    :target: https://www.gnu.org/licenses/gpl-3.0
 
 
-ENOPPY (ENgineering Optimization Problems in PYthon) is the largest python library for real-world engineering
-optimization problems. Contains all real-world engineering problems from CEC competitions and research papers.
+ENOPPY provides 49 engineering benchmark classes organized by the paper
+that defines each formulation. It supports single and multiple objectives,
+equality and inequality constraints, and discrete decision variables.
 
-* **Free software:** GNU General Public License (GPL) V3 license
-* **Total problems**: > 50 problems
-* **Documentation:** https://enoppy.readthedocs.io/en/latest/
-* **Python versions:** 3.7.x, 3.8.x, 3.9.x, 3.10.x, 3.11.x
-* **Dependencies:** numpy, scipy
-
-
-Features
---------
-
-- Our library provides all state-of-the-art engineering optimization problems.
-- We have implemented all problems using Numpy to increase the speed of the algorithms.
-
+* **Version** |release|
+* **License** GNU General Public License v3
+* **Python** 3.7 and later
+* **Dependencies** NumPy and SciPy
 
 .. toctree::
    :maxdepth: 4

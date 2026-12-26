@@ -4,6 +4,8 @@
 #       Github: https://github.com/thieu1995        %
 # --------------------------------------------------%
 
+from runpy import run_path
+
 from setuptools import setup, find_packages
 
 
@@ -15,7 +17,7 @@ def readme():
 
 setup(
     name="enoppy",
-    version="0.1.1",
+    version=run_path("enoppy/_version.py")["__version__"],
     author="Thieu",
     author_email="nguyenthieu2102@gmail.com",
     description="ENOPPY: A Python Library for Engineering Optimization Problems",
@@ -36,19 +38,18 @@ setup(
         'Documentation': 'https://enoppy.readthedocs.io/',
         'Source Code': 'https://github.com/thieu1995/enoppy',
         'Bug Tracker': 'https://github.com/thieu1995/enoppy/issues',
-        'Change Log': 'https://github.com/thieu1995/enoppy/blob/master/ChangeLog.md',
+        'Change Log': 'https://github.com/thieu1995/enoppy/blob/main/ChangeLog.md',
         'Forum': 'https://t.me/+fRVCJGuGJg1mNDg1',
     },
     packages=find_packages(exclude=['tests*', 'examples*']),
     include_package_data=True,
-    license="GPLv3",
+    license="GPL-3.0-only",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
         "Intended Audience :: Education",
         "Intended Audience :: Information Technology",
         "Intended Audience :: Science/Research",
-        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Natural Language :: English",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.7",
@@ -56,6 +57,9 @@ setup(
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
         "Topic :: System :: Benchmark",
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Mathematics",
@@ -68,9 +72,10 @@ setup(
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Utilities",
     ],
-    install_requires=["numpy>=1.17.1", "scipy>=1.7.1", "mealpy>=3.0.1", "opfunu>=1.0.0"],
+    install_requires=["numpy>=1.17.1", "scipy>=1.7.1"],
     extras_require={
-        "dev": ["pytest>=7.0", "twine>=4.0.1"],
+        "dev": ["pytest>=7", "pytest-cov>=4", "flake8>=4", "build", "twine>=4.0.1"],
+        "examples": ["mealpy>=3.0.1"],
     },
     python_requires='>=3.7',
 )
