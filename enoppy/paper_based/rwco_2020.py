@@ -44,20 +44,8 @@ class HeatExchangerNetworkDesignCase1Problem(Engineer):
         hx[4] = x[2] - 10000 * (600 - x[7])
         hx[5] = x[4] - 10000 * (900 - x[8])
         hx[6] = x[3] * np.log(x[7] - 100 + 1e-8) - x[3] * np.log((600 - x[6]) + 1e-8) - x[7] + x[6] + 500
-        hx[7] = x[5] * np.log(x[8] - x[6] + 1e-8) - x[5] * np.log(600) - x[8] + x[6] + 600
+        hx[7] = x[5] * np.log(abs(x[8] - x[6]) + 1e-8) - x[5] * np.log(600) - x[8] + x[6] + 600
         return hx
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        gx = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        return gx
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class HeatExchangerNetworkDesignCase2Problem(Engineer):
@@ -96,18 +84,6 @@ class HeatExchangerNetworkDesignCase2Problem(Engineer):
         hx[7] = x[4] * np.log(np.abs(x[9] - x[6]) + 1e-8) - x[4] * np.log(np.abs(400 - x[7]) + 1e-8) - x[9] + x[6] - x[7] + 400
         hx[8] = x[5] * np.log(np.abs(x[10] - x[7]) + 1e-8) - x[5] * np.log(100) - x[10] + x[7] + 100
         return hx
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        gx = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        return gx
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class HaverlyPoolingProblem(Engineer):
@@ -151,19 +127,6 @@ class HaverlyPoolingProblem(Engineer):
         gx[1] = x[8] * x[7] + 2 * x[5] - 1.5 * x[1]
         return gx
 
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class BlendingPoolingSeparationProblem(Engineer):
     """
@@ -205,7 +168,7 @@ class BlendingPoolingSeparationProblem(Engineer):
         hx[7] = x[4] * x[26] - x[5] * x[27] - x[8] * x[28]
         hx[8] = x[12] * x[29] - x[13] * x[30] - x[17] * x[31]
         hx[9] = x[12] * x[32] - x[13] * x[33] - x[17] * x[34]
-        hx[10] = x[12] * x[35] - x[13] * x[36] - x[17] * x[36]
+        hx[10] = x[12] * x[35] - x[13] * x[36] - x[17] * x[37]
         hx[11] = 1 / 3 * x[0] + x[14] * x[30] - x[4] * x[20]
         hx[12] = 1 / 3 * x[0] + x[14] * x[33] - x[4] * x[23]
         hx[13] = 1 / 3 * x[0] + x[14] * x[36] - x[4] * x[26]
@@ -228,18 +191,6 @@ class BlendingPoolingSeparationProblem(Engineer):
         hx[30] = x[31]
         hx[31] = x[34]
         return hx
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        return hx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
@@ -312,18 +263,6 @@ class PropaneIsobutaneNButaneNonsharpSeparationProblem(Engineer):
         hx[37] = x[45]
         return hx
 
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        return hx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class OptimalOperationAlkylationUnitProblem(Engineer):
     """
@@ -366,17 +305,6 @@ class OptimalOperationAlkylationUnitProblem(Engineer):
         gx[13] = 1.22 * x[2] - x[5] * x[0] - x[0] + 1.0
         return gx
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ReactorNetworkDesignProblem(Engineer):
     """
@@ -417,19 +345,6 @@ class ReactorNetworkDesignProblem(Engineer):
         gx = x[4] ** 0.5 + x[5] ** 0.5 - 4
         return np.array([gx, ])
 
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ProcessSynthesis01Problem(Engineer):
     """
@@ -438,6 +353,7 @@ class ProcessSynthesis01Problem(Engineer):
     Process synthesis problem 01
     """
     name = "Process synthesis 01 problem (Process design and synthesis problems)"
+    _integer_indices = (1,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -453,27 +369,10 @@ class ProcessSynthesis01Problem(Engineer):
         f1 = 2 * x[0] + x[1]
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[1] = int(x[1])
-        return x
-
     def get_ineq_cons(self, x):
         g1 = 1.25 - x[0] ** 2 - x[1]
         g2 = x[0] + x[1] - 1.6
         return np.array([g1, g2])
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[1]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class ProcessSynthesisAndDesignProblem(Engineer):
@@ -483,6 +382,7 @@ class ProcessSynthesisAndDesignProblem(Engineer):
     Process synthesis and design problem
     """
     name = "Process synthesis and design problem (Process design and synthesis problems)"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -499,10 +399,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
         f1 = 2 * x[0] + x[1] - x[2]
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[2] = int(x[2])
-        return x
-
     def get_eq_cons(self, x):
         h1 = x[0] - 2 * np.exp(-x[1])
         return np.array([h1, ])
@@ -510,21 +406,6 @@ class ProcessSynthesisAndDesignProblem(Engineer):
     def get_ineq_cons(self, x):
         g1 = -x[0] + x[1] + x[2]
         return np.array([g1, ])
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[2]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class ProcessFlowSheetingProblem(Engineer):
@@ -534,6 +415,7 @@ class ProcessFlowSheetingProblem(Engineer):
     Process flow sheeting problem
     """
     name = "Process flow sheeting problem (Process design and synthesis problems)"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -549,28 +431,11 @@ class ProcessFlowSheetingProblem(Engineer):
         f1 = 5 * (x[0] - 0.5) ** 2 + 0.8 -0.7 * x[2]
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[2] = int(x[2])
-        return x
-
     def get_ineq_cons(self, x):
         g1 = -np.exp(x[0] - 0.2) - x[1]
         g2 = x[1] + 1.1 * x[2] + 1
         g3 = x[0] - x[2] - 0.2
         return np.array([g1, g2, g3])
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[2]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class TwoReactorProblem(Engineer):
@@ -580,6 +445,7 @@ class TwoReactorProblem(Engineer):
     Two-reactor problem
     """
     name = "Two-reactor problem (Process design and synthesis problems)"
+    _integer_indices = (-1, -2)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -597,15 +463,10 @@ class TwoReactorProblem(Engineer):
         f1 = 7.5 * x[6] + 5.5 * x[7] + 7 * x[4] + 6 * x[5] + 5 * (x[0] + x[1])
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[-1] = int(x[-1])
-        x[-2] = int(x[-2])
-        return x
-
     def get_eq_cons(self, x):
         h1 = x[6] + x[7] - 1
-        h2 = x[2] - 0.9*(1 - np.exp(0.5*x[4]))*x[0]
-        h3 = x[3] - 0.8*(1 - np.exp(0.4 * x[5])) * x[1]
+        h2 = x[2] - 0.9*(1 - np.exp(-0.5*x[4]))*x[0]
+        h3 = x[3] - 0.8*(1 - np.exp(-0.4*x[5]))*x[1]
         h4 = x[2] + x[3] - 10
         h5 = x[2]*x[6] + x[3]*x[7] - 10
         return np.array([h1, h2, h3, h4, h5])
@@ -617,21 +478,6 @@ class TwoReactorProblem(Engineer):
         g4 = x[1] - 20*x[7]
         return np.array([g1, g2, g3, g4])
 
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[-1]) != int or type(x[-2]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ProcessSynthesis02Problem(Engineer):
     """
@@ -640,6 +486,7 @@ class ProcessSynthesis02Problem(Engineer):
     Process synthesis problem 02
     """
     name = "Process synthesis 02 problem (Process design and synthesis problems)"
+    _integer_indices = (3, 4, 5, 6)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -656,13 +503,6 @@ class ProcessSynthesis02Problem(Engineer):
         f1 = (1-x[3])**2 + (1-x[4])**2 + (1-x[5])**2 - np.log(1 + x[6]) + (1 - x[0])**2 + (2-x[1])**2 + (3-x[2])**2
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[3] = int(x[3])
-        x[4] = int(x[4])
-        x[5] = int(x[5])
-        x[6] = int(x[6])
-        return x
-
     def get_ineq_cons(self, x):
         g1 = np.sum(x[:5]) - 5
         g2 = x[0]**2 + x[1]**2 + x[2]**2 + x[5]**3 - 5.5
@@ -675,19 +515,6 @@ class ProcessSynthesis02Problem(Engineer):
         g9 = x[4]**2 + x[2]**2 - 4.64
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9])
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[3]) != int or type(x[4]) != int or type(x[5]) != int or type(x[6]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ProcessDesignProblem(Engineer):
     """
@@ -696,6 +523,7 @@ class ProcessDesignProblem(Engineer):
     Process design Problem
     """
     name = "Process design Problem (Process design and synthesis problems)"
+    _integer_indices = (3, 4)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -712,29 +540,11 @@ class ProcessDesignProblem(Engineer):
         f1 = -5.357854 * x[0] ** 2 + 0.835689 * x[3]*x[2] - 37.29329 * x[3] + 40792.141
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[3] = int(x[3])
-        x[4] = int(x[4])
-        return x
-
     def get_ineq_cons(self, x):
         g1 = -92 + self.a[2]*x[3]*x[1] + self.a[0] + self.a[1]*x[3]*x[2] - self.a[3]*x[3]*x[2]
         g2 = -110 + self.a[6]*x[3]*x[1] + self.a[4] + self.a[5]*x[4]*x[2] + self.a[7]*x[0]**2
         g3 = self.a[8] + self.a[10]*x[3]*x[0] + self.a[9]*x[3]*x[2] - 25 + self.a[11]*x[0]*x[1]
         return np.array([g1, g2, g3])
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[3]) != int or type(x[4]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class MultiProductBatchPlantProblem(Engineer):
@@ -744,6 +554,7 @@ class MultiProductBatchPlantProblem(Engineer):
     Multi-product batch plant
     """
     name = "Multi-product batch plant (Process design and synthesis problems)"
+    _integer_indices = (0, 1, 2)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -769,12 +580,6 @@ class MultiProductBatchPlantProblem(Engineer):
         f1 = self.alp * (N1 * V1 ** self.beta + N2 * V2 ** self.beta + N3 * V3 ** self.beta)
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[0] = int(x[0])
-        x[1] = int(x[1])
-        x[2] = int(x[2])
-        return x
-
     def get_ineq_cons(self, x):
         N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2 = x
         g1 = self.S[0, 0] * B1 - V1
@@ -791,19 +596,6 @@ class MultiProductBatchPlantProblem(Engineer):
         g12 = self.t[1, 1] - N2 * TL2
         g13 = self.t[1, 2] - N3 * TL2
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13])
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[0]) != int or type(x[1]) != int or type(x[2]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class WeightMinimizationSpeedReducerProblem(Engineer):
@@ -844,17 +636,6 @@ class WeightMinimizationSpeedReducerProblem(Engineer):
         g10 = 1.5 * x[5] - x[3] + 1.9
         g11 = 1.1 * x[6] - x[4] + 1.9
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
@@ -902,17 +683,6 @@ class OptimalDesignIndustrialRefrigerationSystemProblem(Engineer):
         gx[14] = x[11] / x[10] - 1
         return gx
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class TensionCompressionSpringDesignProblem(Engineer):
     """
@@ -944,17 +714,6 @@ class TensionCompressionSpringDesignProblem(Engineer):
         gx[3] = (x[0] + x[1]) / 1.5 - 1
         return gx
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class PressureVesselDesignProblem(Engineer):
     """
@@ -963,6 +722,7 @@ class PressureVesselDesignProblem(Engineer):
     Pressure vessel design
     """
     name = "Pressure vessel design (Mechanical design problems)"
+    _integer_indices = (0, 1)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -973,11 +733,6 @@ class PressureVesselDesignProblem(Engineer):
         self._n_cons = 4
         self._bounds = np.array([(1, 99.99), (1, 99.99), (10., 200), (10., 200)])
         self.check_penalty_func(f_penalty)
-
-    def amend_position(self, x, lb=None, ub=None):
-        x[0] = int(x[0])
-        x[1] = int(x[1])
-        return x
 
     def get_objs(self, x):
         z1 = 0.0625 * x[0]
@@ -994,19 +749,6 @@ class PressureVesselDesignProblem(Engineer):
         gx[2] = x[3] - 240
         gx[3] = 1296000 - np.pi * x[2] ** 2 * x[3] - 4 / 3 * np.pi * x[2] ** 3
         return gx
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[0]) != int or type(x[1]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class WeldedBeamDesignProblem(Engineer):
@@ -1056,17 +798,6 @@ class WeldedBeamDesignProblem(Engineer):
         gx[4] = self.P - Pc
         return gx
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ThreeBarTrussDesignProblem(Engineer):
     """
@@ -1095,21 +826,10 @@ class ThreeBarTrussDesignProblem(Engineer):
 
     def get_ineq_cons(self, x):
         gx = np.zeros(self.n_ineq_cons)
-        gx[0] = x[1] / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
         gx[0] = (np.sqrt(2) * x[0] + x[1]) / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
+        gx[1] = x[1] / (np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]) * self.PP - self.xichma
         gx[2] = 1 / (np.sqrt(2) * x[1] + x[0]) * self.PP - self.xichma
         return gx
-
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class MultipleDiskClutchBrakeDesignProblem(Engineer):
@@ -1168,17 +888,6 @@ class MultipleDiskClutchBrakeDesignProblem(Engineer):
         gx[7] = T - self.Tmax
         return gx
 
-    def get_cons(self, x):
-        gx_values = self.get_ineq_cons(x)
-        return gx_values
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
     """
@@ -1213,7 +922,7 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         return x
 
     def get_objs(self, x):
-        N1, N2, N3, N4, N5, N6, p = x[:6]
+        N1, N2, N3, N4, _, N6 = x[:6]
         i1 = N6 / N4
         i01 = 3.11
         i2 = N6 * (N1 * N3 + N2 * N4) / (N1 * N3 * (N6 - N4))
@@ -1224,14 +933,13 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         return np.array([f1])
 
     def get_eq_cons(self, x):
-        N1, N2, N3, N4, N5, N6, p = x[:6]
-        hx = np.remainder(N6 - N4, p)
+        hx = np.remainder(x[5] - x[3], x[6])
         return np.array([hx, ])
 
     def get_ineq_cons(self, x):
-        N1, N2, N3, N4, N5, N6, p = x[:6]
-        m1 = self.mind[x[7]]
-        m2 = self.mind[x[8]]
+        N1, N2, N3, N4, N5, N6, p = x[:7]
+        m1 = self.mind[int(x[7])]
+        m2 = self.mind[int(x[8])]
         gx = np.zeros(self.n_ineq_cons)
         gx[0] = m2 * (N6 + 2.5) - self.Dmax
         gx[1] = m1 * (N1 + N2) + m1 * (N2 + 2) - self.Dmax
@@ -1240,29 +948,16 @@ class PlanetaryGearTrainDesignOptimizationProblem(Engineer):
         gx[4] = -((N1 + N2) * np.sin(np.pi / p) - N2 - 2 - self.dlt22)
         gx[5] = -((N6 - N3) * np.sin(np.pi / p) - N3 - 2 - self.dlt33)
         gx[6] = -((N4 + N5) * np.sin(np.pi / p) - N5 - 2 - self.dlt55)
-        beta = np.arccos(((N6 - N3) ** 2 + (N4 + N5) ** 2 - (N3 + N5) ** 2) / (2 * (N6 - N3) * (N4 + N5)))
-        if beta == beta.real:
+        numerator = (N6 - N3) ** 2 + (N4 + N5) ** 2 - (N3 + N5) ** 2
+        denominator = 2 * (N6 - N3) * (N4 + N5)
+        if denominator > 0 and abs(numerator) <= denominator:
+            beta = np.arccos(numerator / denominator)
             gx[7] = (N3 + N5 + 2 + self.dlt35) ** 2 - ((N6 - N3) ** 2 + (N4 + N5) ** 2 - 2 * (N6 - N3) * (N4 + N5) * np.cos(2 * np.pi / p - beta))
         else:
             gx[7] = 1e6
         gx[8] = -(N6 - 2 * N3 - N4 - 4 - 2 * self.dlt34)
         gx[9] = -(N6 - N4 - 2 * N5 - 4 - 2 * self.dlt56)
         return gx
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[0]) != int:
-            x = self.amend_position(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class StepConePulleyProblem(Engineer):
@@ -1344,224 +1039,80 @@ class StepConePulleyProblem(Engineer):
         gx[7] = -P4 + (0.75 * 745.6998)
         return gx
 
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class RobotGripperProblem(Engineer):
+    """Minimize the range of gripping force over the stroke (CEC 2020, RC24).
+
+    The decision vector is [a, b, c, e, f, length, delta]. The reference
+    implementation uses 99.9999 for the stroke and 10000 for invalid geometry.
     """
-    Mechanical design problems
-    [x1, x2, x3, x4, x5]
-    Robot gripper problem
-    """
+
     name = "Robot gripper problem (Mechanical design problems)"
+    Zmax = 99.9999
+    P = 100
+    invalid_geometry = 1e4
 
     def __init__(self, f_penalty=None):
         super().__init__()
-        self.epsilon = 10**(-4)
+        self._bounds = np.array([(10, 150), (10, 150), (100, 200), (0, 50),
+                                 (10, 150), (100, 300), (1, 3.14)])
         self._n_dims = 7
-        self._n_objs = 1
-        self._n_ineq_cons = 8
-        self._n_eq_cons = 3
-        self._n_cons = 11
-        self._bounds = np.array([(0, 60.), (0, 60.), (0, 90.), (0, 90.), (0, 90.)])
-        self.N = 350
-        self.N1 = 750
-        self.N2 = 450
-        self.N3 = 250
-        self.N4 = 150
-        self.rho = 7200
-        self.a = 3
-        self.mu = 0.35
-        self.s = 1.75 * 1e6
-        self.t = 8 * 1e-3
+        self._n_cons = 7
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
-        d1 = x[0] * 1e-3
-        d2 = x[1] * 1e-3
-        d3 = x[2] * 1e-3
-        d4 = x[3] * 1e-3
-        w = x[4] * 1e-3
-        f1 = self.rho * w * np.pi / 4 * (d1 ** 2 * (1 + (self.N1 / self.N) ** 2) + d2 ** 2 * (1 + (self.N2 / self.N) ** 2) +
-                                    d3 ** 2 * (1 + (self.N3 / self.N) ** 2) + d4 ** 2 * (1 + (self.N4 / self.N) ** 2))
-        return np.array([f1, ])
+    @staticmethod
+    def _angles(x, z):
+        a, b, _, e, _, length = x[:6]
+        distance = np.hypot(length - z, e)
+        if not abs(a - b) <= distance <= a + b:
+            return None
+        phi = np.arctan2(e, length - z)
+        cos_a = (a**2 + distance**2 - b**2) / (2 * a * distance)
+        cos_b = (b**2 + distance**2 - a**2) / (2 * b * distance)
+        alpha = np.arccos(np.clip(cos_a, -1, 1)) + phi
+        beta = np.arccos(np.clip(cos_b, -1, 1)) - phi
+        return alpha, beta
 
-    def get_eq_cons(self, x):
-        d1 = x[0] * 1e-3
-        d2 = x[1] * 1e-3
-        d3 = x[2] * 1e-3
-        d4 = x[3] * 1e-3
-        C1 = np.pi * d1 / 2 * (1 + self.N1 / self.N) + (self.N1 / self.N - 1) ** 2 * d1 ** 2 / (4 * self.a) + 2 * self.a
-        C2 = np.pi * d2 / 2 * (1 + self.N2 / self.N) + (self.N2 / self.N - 1) ** 2 * d2 ** 2 / (4 * self.a) + 2 * self.a
-        C3 = np.pi * d3 / 2 * (1 + self.N3 / self.N) + (self.N3 / self.N - 1) ** 2 * d3 ** 2 / (4 * self.a) + 2 * self.a
-        C4 = np.pi * d4 / 2 * (1 + self.N4 / self.N) + (self.N4 / self.N - 1) ** 2 * d4 ** 2 / (4 * self.a) + 2 * self.a
-        hx = np.zeros(self.n_eq_cons)
-        hx[0] = C1 - C2
-        hx[1] = C1 - C3
-        hx[2] = C1 - C4
-        return np.array([hx, ])
+    @classmethod
+    def _force(cls, x, z):
+        angles = cls._angles(x, z)
+        if angles is None:
+            return cls.invalid_geometry
+        alpha, beta = angles
+        return cls.P * x[1] * np.sin(alpha + beta) / (2 * x[2] * np.cos(alpha))
+
+    def get_objs(self, x):
+        a, b, _, e, _, length, _ = x
+        # The link distance decreases monotonically. Check both ends of
+        # the stroke and reject a zero force denominator before searching.
+        if (self._angles(x, 0) is None or self._angles(x, self.Zmax) is None
+                or b**2 >= (a - e)**2 + (length - self.Zmax)**2):
+            return np.array([self.invalid_geometry])
+        positions = [0, self.Zmax, OBJ11(x, 1), OBJ11(x, 2)]
+        forces = [self._force(x, z) for z in positions]
+        return np.array([max(forces) - min(forces)])
 
     def get_ineq_cons(self, x):
-        d1 = x[0] * 1e-3
-        d2 = x[1] * 1e-3
-        d3 = x[2] * 1e-3
-        d4 = x[3] * 1e-3
-        w = x[4] * 1e-3
-        R1 = np.exp(self.mu * (np.pi - 2 * np.arcsin((self.N1 / self.N - 1) * d1 / (2 * self.a))))
-        R2 = np.exp(self.mu * (np.pi - 2 * np.arcsin((self.N2 / self.N - 1) * d2 / (2 * self.a))))
-        R3 = np.exp(self.mu * (np.pi - 2 * np.arcsin((self.N3 / self.N - 1) * d3 / (2 * self.a))))
-        R4 = np.exp(self.mu * (np.pi - 2 * np.arcsin((self.N4 / self.N - 1) * d4 / (2 * self.a))))
-        P1 = self.s * self.t * w * (1 - np.exp(-self.mu * (np.pi - 2 * np.arcsin((self.N1 / self.N - 1) * d1 / (2 * self.a))))) * np.pi * d1 * self.N1 / 60
-        P2 = self.s * self.t * w * (1 - np.exp(-self.mu * (np.pi - 2 * np.arcsin((self.N2 / self.N - 1) * d2 / (2 * self.a))))) * np.pi * d2 * self.N2 / 60
-        P3 = self.s * self.t * w * (1 - np.exp(-self.mu * (np.pi - 2 * np.arcsin((self.N3 / self.N - 1) * d3 / (2 * self.a))))) * np.pi * d3 * self.N3 / 60
-        P4 = self.s * self.t * w * (1 - np.exp(-self.mu * (np.pi - 2 * np.arcsin((self.N4 / self.N - 1) * d4 / (2 * self.a))))) * np.pi * d4 * self.N4 / 60
-        gx = np.zeros(self.n_ineq_cons)
-        gx[0] = -R1 + 2
-        gx[1] = -R2 + 2
-        gx[2] = -R3 + 2
-        gx[3] = -R4 + 2
-        gx[4] = -P1 + (0.75 * 745.6998)
-        gx[5] = -P2 + (0.75 * 745.6998)
-        gx[6] = -P3 + (0.75 * 745.6998)
-        gx[7] = -P4 + (0.75 * 745.6998)
-        return gx
-
-    def get_cons(self, x):
-        hx_list = self.get_eq_cons(x)
-        hx_values = np.array([np.abs(hval) - self.epsilon for hval in hx_list])
-        gx_values = self.get_ineq_cons(x)
-        return np.concatenate((hx_values, gx_values))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
+        a, b, c, e, offset, length, delta = x
+        residuals = np.full(7, self.invalid_geometry)
+        closed = self._angles(x, self.Zmax)
+        opened = self._angles(x, 0)
+        if closed is not None:
+            gap = 2 * (e + offset + c * np.sin(closed[1] + delta))
+            residuals[:2] = gap - 50, -gap
+        if opened is not None:
+            gap = 2 * (e + offset + c * np.sin(opened[1] + delta))
+            residuals[2:4] = 100 - gap, gap - 150
+        residuals[4] = length**2 + e**2 - (a + b)**2
+        residuals[5] = b**2 - (a - e)**2 - (length - self.Zmax)**2
+        residuals[6] = self.Zmax - length
+        return residuals
 
 
 def OBJ11(x, n):
-    a = x[0]
-    b = x[1]
-    c = x[2]
-    e = x[3]
-    f = x[4]
-    l = x[5]
-    Zmax = 99.9999
-    P = 100
-    if n == 1:
-        def fhd(z):
-            return P * b * np.sin(np.arccos((a ** 2 + (l - z) ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt((l - z) ** 2 + e ** 2))) + \
-                                  np.arccos((b ** 2 + (l - z) ** 2 + e ** 2 - a ** 2) / (2 * b * np.sqrt((l - z) ** 2 + e ** 2)))) / \
-                   (2 * c * np.cos(np.arccos((a ** 2 + (l - z) ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt((l - z) ** 2 + e ** 2)))
-                                   + np.arctan(e / (l - z))))
-
-        fhd_func = fhd
-    else:
-        def fhd(z):
-            return -(P * b * np.sin(np.arccos((a ** 2 + (l - z) ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt((l - z) ** 2 + e ** 2))) +
-                                    np.arccos((b ** 2 + (l - z) ** 2 + e ** 2 - a ** 2) / (2 * b * np.sqrt((l - z) ** 2 + e ** 2)))) /
-                     (2 * c * np.cos(np.arccos((a ** 2 + (l - z) ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt((l - z) ** 2 + e ** 2))) +
-                                     np.arctan(e / (l - z)))))
-        fhd_func = fhd
-    return fminbound(fhd_func, 0, Zmax)
-
-
-# def robot_gripper_problem(x):  ## Not done
-#     ### Robot gripper problem
-#     out = constant.benchmark_function(24)
-#     D, g, h, xmin, xmax = out["D"], out["g"], out["h"], out["xmin"], out["xmax"]
-#
-#     a = x[0]
-#     b = x[1]
-#     c = x[2]
-#     e = x[3]
-#     ff = x[4]
-#     l = x[5]
-#     delta = x[6]
-#
-#     Ymin = 50
-#     Ymax = 100
-#     YG = 150
-#     Zmax = 99.9999
-#     P = 100
-#     alpha_0 = np.arccos((a ** 2 + l ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt(l ** 2 + e ** 2))) + np.arctan(e / l)
-#     beta_0 = np.arccos((b ** 2 + l ** 2 + e ** 2 - a ** 2) / (2 * b * np.sqrt(l ** 2 + e ** 2))) - np.arctan(e / l)
-#     alpha_m = np.arccos((a ** 2 + (l - Zmax) ** 2 + e ** 2 - b ** 2) / (2 * a * np.sqrt((l - Zmax) ** 2 + e ** 2))) + np.arctan(e / (l - Zmax))
-#     beta_m = np.arccos((b ** 2 + (l - Zmax) ** 2 + e ** 2 - a ** 2) / (2 * b * np.sqrt((l - Zmax) ** 2 + e ** 2))) - np.arctan(e / (l - Zmax))
-#     ## objective function
-#     fx = np.zeros(D)
-#     for i in range(0, D):
-#         fx[i] = -1 * OBJ11(x, 2) + OBJ11(x, 1)
-#     ## constraints
-#     Yxmin = 2 * (e + ff + c * np.sin(beta_m + delta))
-#     Yxmax = 2 * (e + ff + c * np.sin(beta_0 + delta))
-#     gx = np.zeros(g)
-#     gx[0] = Yxmin - Ymin
-#     gx[1] = -Yxmin
-#     gx[2] = Ymax - Yxmax
-#     gx[3] = Yxmax - YG
-#     gx[4] = l ** 2 + e ** 2 - (a + b) ** 2
-#     gx[5] = b ** 2 - (a - e) ** 2 - (l - Zmax) ** 2
-#     gx[6] = Zmax - l
-#     hx = 0
-#     tt = np.int(np.imag(fx[0]) != 0)
-#     fx[tt] = 1e4
-#     tt = np.int(np.imag(gx[0]) != 0)
-#     gx[tt] = 1e4
-#     return fx, gx, hx
-
-
-# def hydro_static_thrust_bearing_design_problem(x):
-#     ## Hydro-static thrust bearing design problem
-#     out = constant.benchmark_function(25)
-#     D, g, h, xmin, xmax = out["D"], out["g"], out["h"], out["xmin"], out["xmax"]
-#
-#     R = x[0]
-#     Ro = x[1]
-#     mu = x[2]
-#     Q = x[3]
-#     gamma = 0.0307
-#     C = 0.5
-#     n = -3.55
-#     C1 = 10.04
-#     Ws = 101000
-#     Pmax = 1000
-#     delTmax = 50
-#     hmin = 0.001
-#     gg = 386.4
-#     N = 750
-#     P = (np.log10(np.log10(8.122 * 1e6 * mu + 0.8)) - C1) / n
-#     delT = 2 * (10 ** P - 560)
-#     Ef = 9336 * Q * gamma * C * delT
-#     h = (2 * np.pi * N / 60) ** 2 * 2 * np.pi * mu / Ef * (R ** 4 / 4 - Ro ** 4 / 4) - 1e-5
-#     Po = (6 * mu * Q / (np.pi * h ** 3)) * np.log(R / Ro)
-#     W = np.pi * Po / 2 * (R ** 2 - Ro ** 2) / (np.log(R / Ro) - 1e-5)
-#     ##  objective function
-#     fx = (Q * Po / 0.7 + Ef) / 12
-#     ##  constraints
-#     gx = np.zeros(g)
-#     hx = 0
-#     gx[0] = Ws - W
-#     gx[1] = Po - Pmax
-#     gx[2] = delT - delTmax
-#     gx[3] = hmin - h
-#     gx[4] = Ro - R
-#     gx[5] = gamma / (gg * Po) * (Q / (2 * np.pi * R * h)) - 0.001
-#     gx[6] = W / (np.pi * (R ** 2 - Ro ** 2) + 1e-5) - 5000
-#     return fx, gx, hx
+    """Return the stroke position minimizing (n=1) or maximizing gripping force."""
+    sign = 1 if n == 1 else -1
+    return fminbound(lambda z: sign * RobotGripperProblem._force(x, z), 0, RobotGripperProblem.Zmax)
 
 
 p1 = HENDC1P = HeatExchangerNetworkDesignCase1Problem
@@ -1587,6 +1138,4 @@ p20 = TBTDP = ThreeBarTrussDesignProblem
 p21 = MDCBDP = MultipleDiskClutchBrakeDesignProblem
 p22 = PGTDOP = PlanetaryGearTrainDesignOptimizationProblem
 p23 = SCPP = StepConePulleyProblem
-
-# p24 = RGP = robot_gripper_problem
-# p25 = HSTBDP = hydro_static_thrust_bearing_design_problem
+p24 = RGP = RobotGripperProblem

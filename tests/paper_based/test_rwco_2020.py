@@ -22,3 +22,49 @@ def test_pulley_constraints_are_flat_and_real():
     assert p.get_cons(x).shape == (11,)
     np.testing.assert_allclose(p.get_cons(x)[3], -0.99084933917)
     assert np.isfinite(p.evaluate(p.ub)).all()
+
+
+def test_exchanger_log_and_blending_stream_indices():
+    exchanger = rwco.p1()
+    x = exchanger.lb.copy()
+    x[5:9] = [2, 300, 400, 200]
+    np.testing.assert_allclose(exchanger.get_eq_cons(x)[7], 2 * np.log((100 + 1e-8) / 600) + 700)
+    blending = rwco.p4()
+    x = np.zeros(38)
+    x[17], x[37] = 2, 0.4
+    np.testing.assert_allclose(blending.get_eq_cons(x)[10], -0.8)
+
+
+def test_two_reactor_mass_balance_has_feasible_solution():
+    p = rwco.p11()
+    feed = 10 / (0.9 * (1 - np.exp(-2)))
+    x = [feed, 0, 10, 0, 4, 0, 1, 0]
+    assert np.all(p.get_cons(x) <= 0)
+
+
+def test_truss_second_stress_is_not_overwritten():
+    x = [0.7, 0.3]
+    denominator = np.sqrt(2) * 0.7**2 + 2 * 0.7 * 0.3
+    np.testing.assert_allclose(rwco.p20().get_cons(x)[1], 0.6 / denominator - 2)
+
+
+def test_planetary_gear_discrete_indices_and_geometry():
+    p = rwco.p22()
+    x = [40, 30, 30, 25, 30, 90, 4, 1, 2]
+    assert p.get_eq_cons(x)[0] == 1
+    assert p.get_ineq_cons(x)[0] == 2.25 * 92.5 - p.Dmax
+    np.testing.assert_allclose(p.evaluate(np.array(x) + 0.1), p.evaluate(x))
+    x[2] = x[5] = 50
+    assert p.get_ineq_cons(x)[7] == 1e6
+
+
+def test_gripper_force_range_and_opening_limits():
+    p = rwco.p24()
+    assert isinstance(p, rwco.RobotGripperProblem)
+    x = [145, 131, 151, 13, 107, 187, 2.72]
+    np.testing.assert_allclose(p.get_cons(x), [-33.25896221, -16.74103779, -25.33010927, -24.66989073, -41038, -7832.0174, -87.0001])
+    np.testing.assert_allclose(p.evaluate(x), [16.744189446])
+    # This geometry has an interior force maximum.
+    np.testing.assert_allclose(p.get_objs([120, 90, 120, 0, 20, 180, 2.9]), [11.50597173])
+    assert p.get_objs(p.lb)[0] == 1e4
+    assert p.get_cons(p.lb)[4] > 0

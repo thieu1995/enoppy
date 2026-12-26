@@ -43,7 +43,7 @@ class WeldedBeamProblem(Engineer):
         f1 = x[0] ** 2 * x[1] * 1.10471 + 0.04811 * x[2] * x[3] * (14.0 + x[1])
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         Pc_X = 4.013 * self.E * np.sqrt(x[2] ** 2 * x[3] ** 6 / 36) / self.L ** 2 * (1. - x[2] * np.sqrt(self.E / (4 * self.G)) / (2 * self.L))
         J = 2 * (np.sqrt(2) * x[0] * x[1] * (x[1] ** 2 / 4 + (x[0] + x[2] / 2) ** 2))
         M = self.P * (self.L + x[1] / 2)
@@ -61,13 +61,6 @@ class WeldedBeamProblem(Engineer):
         g6 = delta_X - self.delta_max
         g7 = self.P - Pc_X
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class PressureVesselProblem(Engineer):
@@ -94,20 +87,13 @@ class PressureVesselProblem(Engineer):
         f1 = 0.6224 * x[2] * x[0] * x[3] + 1.7781 * x[2] ** 2 * x[1] + 3.1611 * x[0] ** 2 * x[3] + 19.8621 * x[2] * x[0] ** 2
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = -x[0] + 0.0193 * x[2]
         g2 = -x[1] + 0.00954 * x[2]
         # Minimum capacity, expressed as required volume minus actual volume.
         g3 = 750 * 1728 - np.pi * x[2] ** 2 * x[3] - 4. / 3 * np.pi * x[2] ** 3
         g4 = -240 + x[3]
         return np.array([g1, g2, g3, g4])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class CompressionSpringProblem(Engineer):
@@ -134,19 +120,12 @@ class CompressionSpringProblem(Engineer):
         f1 = (x[2] + 2)*x[1]*x[0]**2
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 1 - x[1] ** 3 * x[2] / (71785 * x[0] ** 4)
         g2 = (4 * x[1] ** 2 - x[0] * x[1]) / (12566 * (x[1] * x[0] ** 3 - x[0] ** 4)) + 1. / (5108 * x[0] ** 2) - 1
         g3 = 1 - 140.45 * x[0] / (x[1] ** 2 * x[2])
         g4 = (x[0] + x[1]) / 1.5 - 1
         return np.array([g1, g2, g3, g4])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class SpeedReducerProblem(Engineer):
@@ -156,6 +135,7 @@ class SpeedReducerProblem(Engineer):
     """
 
     name = "Speed Reducer Design Problem"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -170,11 +150,7 @@ class SpeedReducerProblem(Engineer):
             7.4777*(x[5]**3 + x[6]**3) + 0.7854*(x[3]*x[5]**2 + x[4]*x[6]**2)
         return np.array([f1])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[2] = int(x[2])
-        return x
-
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 27. / (x[0] * x[1] ** 2 * x[2]) - 1
         g2 = 397.5 / (x[0] * x[1] ** 2 * x[2] ** 2) - 1
         g3 = 1.93 * x[3] ** 2 / (x[1] * x[5] ** 4 * x[2]) - 1
@@ -187,13 +163,6 @@ class SpeedReducerProblem(Engineer):
         g10 = (1.5 * x[5] + 1.9) / x[3] - 1
         g11 = (1.1 * x[6] + 1.9) / x[4] - 1
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class ThreeBarTrussProblem(Engineer):
@@ -220,19 +189,12 @@ class ThreeBarTrussProblem(Engineer):
         f1 = (2*np.sqrt(2)*x[0] + x[1]) * self.L
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         denominator = np.sqrt(2) * x[0] ** 2 + 2 * x[0] * x[1]
         g1 = (np.sqrt(2) * x[0] + x[1]) / denominator * self.P - self.xichma
         g2 = x[1] * self.P / denominator - self.xichma
         g3 = self.P / (np.sqrt(2) * x[1] + x[0]) - self.xichma
         return np.array([g1, g2, g3])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class GearTrainProblem(Engineer):
@@ -258,15 +220,8 @@ class GearTrainProblem(Engineer):
     def amend_position(self, x, lb=None, ub=None):
         return np.asarray(x, int)
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         return np.array([])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class CantileverBeamProblem(Engineer):
@@ -289,16 +244,9 @@ class CantileverBeamProblem(Engineer):
         f1 = 0.0624 * np.sum(x)
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 61./x[0]**3 + 37./x[1]**3 + 19./x[2]**3 + 7./x[3]**3 + 1./x[4]**3 - 1
         return np.array([g1, ])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class IBeamProblem(Engineer):
@@ -321,18 +269,11 @@ class IBeamProblem(Engineer):
         f1 = 500. / ( (x[2]*(x[1]-2*x[3])**3)/12 + (x[0]*x[3]**3/6) + 2*x[0]*x[3]*(x[1] - x[3])**2 )
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 2 * x[0] * x[2] + x[2] * (x[1] - 2 * x[3]) - 300
         g2 = (18 * x[1] * 10 ** 4) / (x[2] * (x[1] - 2 * x[3]) ** 3 + 2 * x[0] * x[2] * (4 * x[3] ** 2 + 3 * x[1] * (x[1] - 2 * x[3]))) + \
              15 * x[0] * 10 ** 3 / ((x[1] - 2 * x[3]) * x[2] ** 2 + 2 * x[2] * x[0] ** 3) - 56
         return np.array([g1, g2])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class TubularColumnProblem(Engineer):
@@ -361,7 +302,7 @@ class TubularColumnProblem(Engineer):
         f1 = 9.8*x[0]*x[1] + 2*x[0]
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = self.P / (np.pi * x[0] * x[1] * self.xichma_y) - 1
         g2 = (8 * self.P * self.L ** 2) / (np.pi ** 3 * self.E * x[0] * x[1] * (x[0] ** 2 + x[1] ** 2)) - 1
         g3 = 2. / x[0] - 1
@@ -369,13 +310,6 @@ class TubularColumnProblem(Engineer):
         g5 = 0.2 / x[1] - 1
         g6 = x[1] / 8 - 1
         return np.array([g1, g2, g3, g4, g5, g6])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class PistonLeverProblem(Engineer):
@@ -404,7 +338,7 @@ class PistonLeverProblem(Engineer):
         f1 = 0.25*np.pi*x[2]**2 * (L2 - L1)
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         L1 = np.sqrt((x[3] - x[1]) ** 2 + x[0] ** 2)
         L2 = np.sqrt((x[3] * np.sin(self.theta) + x[0]) ** 2 + (x[1] - x[3] * np.cos(self.theta)) ** 2)
         R = np.abs(-x[3] * (x[3] * np.sin(self.theta) + x[0]) + x[0] * (x[1] - x[3] * np.cos(self.theta))) / np.sqrt((x[3] - x[1]) ** 2 + x[0] ** 2)
@@ -414,13 +348,6 @@ class PistonLeverProblem(Engineer):
         g3 = 1.2 * (L2 - L1) - L1
         g4 = x[2] / 2 - x[1]
         return np.array([g1, g2, g3, g4])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class CorrugatedBulkheadProblem(Engineer):
@@ -442,7 +369,7 @@ class CorrugatedBulkheadProblem(Engineer):
         f1 = 5.885*x[3]*(x[0] + x[2]) / (x[0] + np.sqrt(np.abs(x[2]**2 - x[1]**2)))
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = -x[3] * x[1] * (0.4 * x[0] + x[2] / 6) + 8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))
         g2 = -x[3] * x[1] ** 2 * (0.2 * x[0] + x[2] / 12) + 2.2 * (8.94 * (x[0] + np.sqrt(np.abs(x[2] ** 2 - x[1] ** 2)))) ** (4. / 3)
         g3 = -x[3] + 0.0156 * x[0] + 0.15
@@ -451,13 +378,6 @@ class CorrugatedBulkheadProblem(Engineer):
         g6 = -x[2] + x[1]
         return np.array([g1, g2, g3, g4, g5, g6])
 
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class ReinforcedConcreateBeamProblem(Engineer):
     """
@@ -465,6 +385,7 @@ class ReinforcedConcreateBeamProblem(Engineer):
     """
 
     name = "Reinforced Concreate Beam Design Problem"
+    _integer_indices = (1,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -478,27 +399,18 @@ class ReinforcedConcreateBeamProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
-        x[0] = self.le.inverse_transform([int(x[0])])
-        x[1] = int(x[1])
+        x = super().amend_position(x, lb, ub)
+        x[0] = self.le.inverse_transform([int(x[0])])[0]
         return x
 
     def get_objs(self, x):
         f1 = 2.9*x[0] + 0.6*x[1]*x[2]
         return np.array([f1])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = x[1] / x[2] - 4
         g2 = 180 + 7.375 * x[0] ** 2 / x[2] - x[0] * x[1]
         return np.array([g1, g2])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[0]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 WBP = WeldedBeamProblem

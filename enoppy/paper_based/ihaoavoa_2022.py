@@ -29,19 +29,12 @@ class TensionCompressionSpringProblem(Engineer):
         f1 = (x[2] + 2) * x[1]*x[0]**2
         return np.array([f1, ])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 1 - (x[1]**3 * x[2]) / (71785 * x[0]**4)
         g2 = (4*x[1]**2 - x[0]*x[1])/(12566 * (x[1]*x[0]**3 - x[0]**4)) + 1. / (5108 * x[0]**2)
         g3 = 1 - 140.45*x[0] / (x[1]**2 * x[2])
         g4 = (x[0] + x[1]) / 1.5 - 1
         return np.array([g1, g2, g3, g4])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class WeldedBeamProblem(Engineer):
@@ -70,7 +63,7 @@ class WeldedBeamProblem(Engineer):
         f1 = 1.10471 * x[0]**2 * x[1] + 0.04811 * x[2] * x[3] * (14 + x[1])
         return np.array([f1, ])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         Pc = 4.013*self.E*np.sqrt(x[2]**2 * x[3]**6 / 36) / self.L**2 * (1 - x[2]*np.sqrt(self.E/(4*self.G)) / (2*self.L))
         theta_z = 6 * self.P * self.L**3 / (self.E * x[2]**2 * x[3])
         xichma_z = 6*self.P*self.L / (self.E * x[2]**2 * x[3])
@@ -89,13 +82,6 @@ class WeldedBeamProblem(Engineer):
         g6 = 0.125 - x[0]
         g7 = 1.10471 * x[0]**2 + 0.04811 * x[2]*x[3]*(14 + x[1]) - 5
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class CantileverBeamProblem(Engineer):
@@ -117,16 +103,9 @@ class CantileverBeamProblem(Engineer):
         f1 = 0.6224 * np.sum(x)
         return np.array([f1, ])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 61 / x[0]**3 + 27/x[1]**3 + 19/x[2]**3 + 7/x[3]**3 + 1/x[4]**3 - 1
         return np.array([g1, ])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class SpeedReducerProblem(Engineer):
@@ -150,7 +129,7 @@ class SpeedReducerProblem(Engineer):
         f1 = 0.7854*x[0]*x[1]**2*(3.3333*x[2]**2 + 14.9334*x[2]-43.0934) - 1.508*x[0]*(x[5]**2+x[6]**2) + 7.4777*(x[5]**3 + x[6]**3) + 0.7854*(x[3]*x[5]**2 + x[4]*x[6]**2)
         return np.array([f1, ])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 27/(x[0]*x[1]**2*x[2]) - 1
         g2 = 397.5 / (x[0]*x[1]**2*x[2]**2) - 1
         g3 = 1.93*x[3]**3/ (x[1] * x[2]*x[5]**4) - 1
@@ -164,13 +143,6 @@ class SpeedReducerProblem(Engineer):
         g11 = (1.1*x[6] + 1.9) / x[4] -1
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class RollingElementBearingProblem(Engineer):
     """
@@ -178,6 +150,7 @@ class RollingElementBearingProblem(Engineer):
     """
 
     name = "Rolling element bearing design problem"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -191,10 +164,6 @@ class RollingElementBearingProblem(Engineer):
         self._bounds = [(125., 150.), (10.5, 31.5), (4, 50), (0.515, 0.6), (0.515, 0.6), (0.4, 0.5), (0.6, 0.7), (0.3, 0.4), (0.02, 0.1), (0.6, 0.85)]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[2] = int(x[2])
-        return x
-
     def get_objs(self, x):
         gama = x[1] / x[0]
         t1 = 37.91*(1+(1.04*((1-gama)/(1+gama))**1.72*(x[3]/x[4] * (2*x[4] - 1)/(2*x[3] - 1))**0.41)**(10./3))**(-0.3)
@@ -205,7 +174,7 @@ class RollingElementBearingProblem(Engineer):
             f1 = 3.647 * fc * x[2]**(2./3) * x[1]**1.4
         return np.array([f1, ])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         T = self.D - self.d - 2*x[1]
         # In section 5.5, D/2 - T/4 - Db = d/2 + T/4. Cancel the common
         # factor in the cosine ratio to avoid a removable 0/0 singularity.
@@ -221,13 +190,6 @@ class RollingElementBearingProblem(Engineer):
         g8 = 0.515 - x[3]
         g9 = 0.515 - x[4]
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 TCSP = TensionCompressionSpringProblem

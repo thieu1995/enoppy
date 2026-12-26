@@ -12,7 +12,8 @@ class Engineer(ABC):
     """
     Defines an abstract class for engineering design problems.
 
-    All subclasses should implement the ``evaluate`` method for a particular problem.
+    Subclasses define the bounds, objectives and constraint residuals.
+    The shared evaluator decodes a candidate once and applies the penalty.
 
     Attributes
     ----------
@@ -20,7 +21,7 @@ class Engineer(ABC):
         The lower/upper bounds of the problem. This a 2D-matrix of [lower, upper] array that contain the lower and upper bounds.
         By default, each problem has its own bounds. But user can try to put different bounds to test the problem.
     n_dims : int
-        The dimensionality of the problem. It is calculated from bounds
+        The number of decision variables, equal to the number of bounds.
     lb : np.ndarray
         The lower bounds for the problem
     ub : np.ndarray
@@ -39,16 +40,17 @@ class Engineer(ABC):
     convex = True
     differentiable = True
     parametric = True
+    _integer_indices = ()
 
     def __init__(self):
         self._bounds = None
         self._n_dims = None
         self._n_objs = 1
         self._n_cons = 0
-        self._n_ineq_cons = -1
-        self._n_eq_cons = -1
+        self._n_ineq_cons = None
+        self._n_eq_cons = 0
 
-        self.f_penalty = None
+        self.f_penalty = self.default_penalty
         self.f_global = None
         self.x_global = None
         self.n_fe = 0
@@ -60,25 +62,35 @@ class Engineer(ABC):
         """
         Compute the values of the objective functions for a given set of input values.
         """
-        pass
+        raise NotImplementedError("Subclasses must implement get_objs")
 
     def get_cons(self, x):
         """
-        Compute the values of the constraint functions for a given set of input values.
+        Return residuals for a decoded design. A feasible design has all
+        residuals less than or equal to zero. Equalities come first.
         """
-        pass
+        if not self.n_eq_cons:
+            return self.get_ineq_cons(x)
+        equalities = np.abs(self.get_eq_cons(x)) - self.epsilon
+        if not self.n_ineq_cons:
+            return equalities
+        return np.concatenate((equalities, self.get_ineq_cons(x)))
 
     def get_eq_cons(self, x):
         """
         Compute the values of the equality constraint functions for a given set of input values.
         """
-        pass
+        if self.n_eq_cons:
+            raise NotImplementedError("Missing equality constraints")
+        return np.empty(0)
 
     def get_ineq_cons(self, x):
         """
         Compute the values of the inequality constraint functions for a given set of input values.
         """
-        pass
+        if self.n_ineq_cons:
+            raise NotImplementedError("Missing inequality constraints")
+        return np.empty(0)
 
     def get_paras(self):
         """
@@ -128,6 +140,8 @@ class Engineer(ABC):
         """
         The number of inequality constraint functions of the problem.
         """
+        if self._n_ineq_cons is None:
+            return self.n_cons - self.n_eq_cons
         return self._n_ineq_cons
 
     @property
@@ -156,14 +170,18 @@ class Engineer(ABC):
 
     def amend_position(self, x, lb=None, ub=None):
         """
-        Amend position to fit the format of the problem
+        Decode an optimizer candidate into a design for get_objs and get_cons.
+        Discrete indices use truncation toward zero.
 
         Parameters
         ----------
         x : np.ndarray
             The current position (solution)
         """
-        return x
+        design = np.array(x, dtype=float, copy=True)
+        for i in self._integer_indices:
+            design[i] = int(design[i])
+        return design
 
     def create_solution(self):
         """
@@ -178,22 +196,25 @@ class Engineer(ABC):
 
     def check_solution(self, x):
         """
-        Raise the error if the problem size is not equal to the solution length
+        Check that the input is a finite, one-dimensional candidate.
 
         Parameters
         ----------
         x : np.ndarray
             The solution
         """
-        if len(x) != self._n_dims:
-            raise ValueError(f"The length of solution should has {self._n_dims} variables!")
+        if np.shape(x) != (self.n_dims,):
+            raise ValueError(f"Expected a vector of {self.n_dims} variables, got shape {np.shape(x)}.")
+        if not np.all(np.isfinite(x)):
+            raise ValueError("Solution variables must be finite.")
 
     def default_penalty(self, list_objs=None, list_cons=None):
-        list_objs_new = np.zeros_like(list_objs)
-        for idx, val in enumerate(list_objs):
-            temp = val + self.w * np.sum([max(0, f_con) for f_con in list_cons])
-            list_objs_new[idx] = temp
-        return list_objs_new
+        """Add the sum of positive constraint violations to each objective."""
+        objectives = np.asarray(list_objs, dtype=float)
+        constraints = np.asarray(list_cons, dtype=float)
+        if not np.isfinite(objectives).all() or not np.isfinite(constraints).all():
+            return np.full_like(objectives, np.inf)
+        return objectives + self.w * np.maximum(constraints, 0).sum()
 
     def check_penalty_func(self, func=None):
         if callable(func):
@@ -203,7 +224,8 @@ class Engineer(ABC):
 
     def evaluate(self, x):
         """
-        Evaluation of the benchmark function.
+        Decode and evaluate a candidate without modifying the caller's data.
+        Pass the encoded candidate directly, including for discrete problems.
 
         Parameters
         ----------
@@ -212,7 +234,17 @@ class Engineer(ABC):
 
         Returns
         -------
-        val : float
-              the evaluated benchmark function
+        val : numpy.ndarray or the return value of the custom penalty
+            The default returns one penalized value per objective. A singular
+            design with undefined objectives or constraints receives +infinity.
         """
-        pass
+        x = np.asarray(x, dtype=float)
+        self.check_solution(x)
+        design = self.amend_position(x)
+        self.n_fe += 1
+        # Some bounds include singular designs, e.g. a truss of zero area.
+        # Expose their raw residuals to custom penalties and reject them by default.
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            objectives = self.get_objs(design)
+            constraints = self.get_cons(design)
+        return self.f_penalty(objectives, constraints)

@@ -58,3 +58,17 @@ See the [CEC 2020 definitions and reference software](https://github.com/P-N-Sug
   vector. The definitions list 3 mm for the shaft spacing, while the
   executable reference for problem 23 uses 3 metres. We follow the latter.
   At a 30 mm first diameter, 3 mm would give an arcsine argument of 5.71.
+
+## Additional RWCO fixes
+
+- Heat exchanger case 1 uses the absolute temperature difference inside
+  the log. The blending balance for the third component uses stream 38.
+- The two-reactor formulation keeps its eight variables. It uses the
+  negative exponents from the CEC software so a positive feed produces
+  nonnegative output. The three-bar truss now reports both stresses.
+- The planetary gear reads all seven tooth and planet counts, then two
+  module indices. Invalid triangles use the reference violation of one million.
+- The robot gripper (RC24) uses seven variables and seven inequalities.
+  The objective is the range of force over the stroke. The implementation
+  checks the endpoints as well as the extrema found by SciPy. A linkage
+  that cannot complete the stroke receives the reference penalty of 10000.

@@ -17,6 +17,7 @@ class SpeedReducerProblem(Engineer):
     """
 
     name = "Speed Reducer Design Problem"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -32,7 +33,7 @@ class SpeedReducerProblem(Engineer):
         f2 = np.sqrt((745*x[3]/(x[1]*x[2]))**2 + 16.9*10**6)/(0.1*x[5]**3)
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         g1 = 27 / (x[0]*x[2]*x[1]**2) - 1
         g2 = 397.5 / (x[0]*x[1]**2*x[2]**2) - 1
         g3 = 1.93*x[3]**3 / (x[1]*x[2]*x[5]**4) - 1
@@ -46,17 +47,6 @@ class SpeedReducerProblem(Engineer):
         g11 = np.sqrt((745*x[4]/(x[1]*x[2]))**2 + 157.5*10**6)/(0.1*x[6]**3) - 850 - 1
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11])
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[2] = int(x[2])
-        return x
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class SpringProblem(Engineer):
     """
@@ -64,6 +54,7 @@ class SpringProblem(Engineer):
     """
 
     name = "Spring Design Problem"
+    _integer_indices = (2,)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -82,8 +73,8 @@ class SpringProblem(Engineer):
         self.check_penalty_func(f_penalty)
 
     def amend_position(self, x, lb=None, ub=None):
+        x = super().amend_position(x, lb, ub)
         x[0] = self.le.inverse_transform([int(x[0])])[0]
-        x[2] = int(x[2])
         return x
 
     def get_objs(self, x):
@@ -94,22 +85,13 @@ class SpringProblem(Engineer):
         f2 = 8000 * cf * D / (np.pi * d ** 3)
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         d, D, N = x
         K = 11.5e6 * d ** 4 / (8 * N * D ** 3)
         lf = 1.05 * d * (N + 2) + 1000 / K
         f1, f2 = self.get_objs(x)
         return np.array([f1 - 30, f2 - 189000, lf - 14, 0.2 - d,
                          d + D - 3, 3 - D / d, 300 / K - 6, 1.25 - 700 / K])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        if type(x[0]) != int:
-            x = self.amend_position(x, self.lb, self.ub)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class HydrostaticThrustBearingProblem(Engineer):
@@ -155,19 +137,12 @@ class HydrostaticThrustBearingProblem(Engineer):
         _, loss, _, pressure, _, flow_ratio = self._bearing_state(x)
         return np.array([(x[3] * pressure / 0.7 + loss) / 12, flow_ratio])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         delta_t, _, h, pressure, factor, flow_ratio = self._bearing_state(x)
         # Cancel log(R / R0) in the load and the annular area in the mean pressure.
         load = np.pi * factor * (x[0]**2 - x[1]**2) / 2 if h != 0 else 0.0
         return np.array([self.Ws - load, pressure - self.Pmax, delta_t - self.DeltaTmax,
                          self.hmin - h, x[1] - x[0], flow_ratio - 0.001, factor / 2 - 5000])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class VibratingPlatformProblem(Engineer):
@@ -201,11 +176,12 @@ class VibratingPlatformProblem(Engineer):
         d1, d2, d3, b, L = x
         EI = (2*b/3)*(self.E1*d1**3 - self.E2*(d1**3 - d2**3) - self.E3*(d2**3 - d3**3))
         mu = 2*b*(self.rho1*d1 - self.rho2*(d1 - d2) - self.rho3*(d2 - d3))
-        f1 = -np.pi/(2*L**2) * np.sqrt(EI / mu)
+        # A nonphysical layer order can produce negative stiffness or mass.
+        f1 = -np.pi/(2*L**2) * np.sqrt(EI / mu) if EI > 0 and mu > 0 else np.inf
         f2 = 2 * b * L * (self.c1 * d1 - self.c2 * (d1 - d2) - self.c3 * (d2 - d3))
         return np.array([f1, f2])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         d1, d2, d3, b, L = x
         mu = 2 * b * (self.rho1 * d1 - self.rho2 * (d1 - d2) - self.rho3 * (d2 - d3))
         g1 = mu * L - 2800
@@ -214,13 +190,6 @@ class VibratingPlatformProblem(Engineer):
         g4 = d2 - d3
         g5 = d3 - d2 - 0.01
         return np.array([g1, g2, g3, g4, g5])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class CarSideImpactProblem(Engineer):
@@ -249,7 +218,7 @@ class CarSideImpactProblem(Engineer):
         f3 = 0.5 * (V_mbp + V_fd)
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         V_mbp = 10.58 - 0.67275 * x[1] - 0.674 * x[0] * x[1]
         V_fd = 16.45 - 0.489 * x[2] * x[6] - 0.843 * x[4] * x[5]
         g1 = 1.16 - 0.0092928 * x[2] - 0.3717 * x[1] * x[3] - 1
@@ -263,13 +232,6 @@ class CarSideImpactProblem(Engineer):
         g9 = V_mbp - 9.9
         g10 = V_fd - 15.7
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9, g10])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class WaterResourceManagementProblem(Engineer):
@@ -297,7 +259,7 @@ class WaterResourceManagementProblem(Engineer):
         f5 = 25*(1.39/ (x[0]*x[1]) + 4940*x[2] - 80)
         return np.array([f1, f2, f3, f4, f5])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         t = x[0] * x[1]
         g1 = 4.94*x[2] + 0.00139/ t - 1.08
         g2 = 1.082*x[2] + 0.000306/ t - 1.0986
@@ -307,13 +269,6 @@ class WaterResourceManagementProblem(Engineer):
         g6 = 1721.26*x[2] + 0.417*t - 2136.54
         g7 = 631.13*x[2] + 0.164/t - 604.48
         return np.array([g1, g2, g3, g4, g5, g6, g7])
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 class BulkCarriersProblem(Engineer):
@@ -359,7 +314,7 @@ class BulkCarriersProblem(Engineer):
         f3 = -Ca
         return np.array([f1, f2, f3])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         L, B, D, T, Vk, CB = x
         Ws = 0.034 * L ** 1.7 * B ** 0.7 * D ** 0.4 * CB ** 0.5
         Wo = L ** 0.8 * B ** 0.6 * D ** 0.3 * CB ** 0.1
@@ -381,13 +336,6 @@ class BulkCarriersProblem(Engineer):
         g9 = Dwt - 500000
         return np.array([g1, g2, g3, g4, g5, g6, g7, g8, g9])
 
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
-
 
 class MultiProductBatchPlantProblem(Engineer):
     """
@@ -397,6 +345,7 @@ class MultiProductBatchPlantProblem(Engineer):
     """
 
     name = "Multi-product batch plant problem"
+    _integer_indices = (0, 1, 2)
 
     def __init__(self, f_penalty=None):
         super().__init__()
@@ -414,12 +363,6 @@ class MultiProductBatchPlantProblem(Engineer):
         self._bounds = [(1, 3.99)] * self.M + [(250, 2500)] * self.M + [(6, 20), (4, 16), (40, 700), (10, 450)]
         self.check_penalty_func(f_penalty)
 
-    def amend_position(self, x, lb=None, ub=None):
-        x[0] = int(x[0])
-        x[1] = int(x[1])
-        x[2] = int(x[2])
-        return x
-
     def _production_time(self, x):
         return self.Q[0] * x[6] / x[8] + self.Q[1] * x[7] / x[9]
 
@@ -428,19 +371,12 @@ class MultiProductBatchPlantProblem(Engineer):
         f2 = 65 * (self.Q[0]/x[8] + self.Q[1]/x[9]) + 0.08*self.Q[0] + 0.1*self.Q[1]
         return np.array([f1, f2, self._production_time(x)])
 
-    def get_cons(self, x):
+    def get_ineq_cons(self, x):
         # Keep each stage and product separate so slack cannot cancel a violation.
         horizon = self._production_time(x) - self.H
         capacity = self.S.T @ x[8:10] - x[3:6]
         timing = self.t - np.outer(x[6:8], x[:3])
         return np.concatenate(([horizon], capacity, timing.ravel()))
-
-    def evaluate(self, x):
-        self.n_fe += 1
-        self.check_solution(x)
-        list_objs = self.get_objs(x)
-        list_cons = self.get_cons(x)
-        return self.f_penalty(list_objs, list_cons)
 
 
 SRP = SpeedReducerProblem
