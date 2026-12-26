@@ -52,7 +52,6 @@ setup(
         "Intended Audience :: Science/Research",
         "Natural Language :: English",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.7",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
@@ -77,5 +76,5 @@ setup(
         "dev": ["pytest>=7", "pytest-cov>=4", "flake8>=4", "build", "twine>=4.0.1"],
         "examples": ["mealpy>=3.0.1"],
     },
-    python_requires='>=3.7',
+    python_requires='>=3.8',
 )

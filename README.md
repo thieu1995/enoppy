@@ -36,7 +36,7 @@ paper, so check the formulation when comparing published results.
 | `pdo_2022` | 12 | Welded beam, pressure vessel, gear train |
 | `rwco_2020` | 24 | Heat exchanger, planetary gear, robot gripper |
 
-ENOPPY is licensed under GPLv3 and requires Python 3.7 or later, NumPy and SciPy.
+ENOPPY is licensed under GPLv3 and requires Python 3.8 or later, NumPy and SciPy.
 
 ## Installation
 

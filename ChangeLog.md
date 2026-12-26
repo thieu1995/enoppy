@@ -16,6 +16,7 @@
 
 ## Compatibility
 
+- Require Python 3.8 or newer. CI tests Python 3.8 through 3.14.
 - Pass the original optimizer candidate to `evaluate`. All problem classes
   now decode their discrete variables automatically without changing the input.
   Pass the result of `amend_position` to `get_objs` and `get_cons` for raw values.

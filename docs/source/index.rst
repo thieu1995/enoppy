@@ -64,7 +64,7 @@ equality and inequality constraints, and discrete decision variables.
 
 * **Version** |release|
 * **License** GNU General Public License v3
-* **Python** 3.7 and later
+* **Python** 3.8 and later
 * **Dependencies** NumPy and SciPy
 
 .. toctree::
