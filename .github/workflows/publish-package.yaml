@@ -28,6 +28,9 @@ jobs:
         run: |
           python -W error -m examples.example_fsm_cmo
           python -W error -m examples.example_photovoltaic
+          python -W error -m examples.example_engineering_designs
+          python -W error -m examples.example_real_world
+          python -W error -m examples.example_truss
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -57,6 +60,9 @@ jobs:
           PY
           python -I examples/example_fsm_cmo.py
           python -I examples/example_photovoltaic.py
+          python -I -W error examples/example_engineering_designs.py
+          python -I -W error examples/example_real_world.py
+          python -I -W error examples/example_truss.py
           python -m sphinx -W -b html docs/source docs/_build/html
       - uses: actions/upload-artifact@v5
         with:

@@ -2,6 +2,12 @@
 
 ## New engineering problems
 
+- Add 42 classes covering 60 configurations studied since 2022. These
+  include four static trusses and selected CEC 2011, 2020 and 2021 cases.
+  The [engineering guide](docs/source/pages/engineering.rst) maps codes,
+  objectives, constraints, experimental sources and numerical differences.
+- Run three new offline examples on Python 3.8 through 3.14 and verify them
+  against the installed wheel.
 - Add all 14 FSM-CMO cases from Li et al. (2026), including ten new
   multi-objective formulations and four variants of existing benchmarks.
   See the [RWCMOP crosswalk](docs/source/pages/fsm_cmo.rst).

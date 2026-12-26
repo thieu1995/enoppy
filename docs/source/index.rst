@@ -58,7 +58,7 @@ Welcome to ENOPPY's documentation!
    :target: https://www.gnu.org/licenses/gpl-3.0
 
 
-ENOPPY provides 66 engineering benchmark classes organized by research
+ENOPPY provides 108 engineering benchmark classes organized by research
 paper and problem family. It supports single and multiple objectives,
 equality and inequality constraints, and discrete decision variables.
 
@@ -72,6 +72,7 @@ equality and inequality constraints, and discrete decision variables.
    :caption: Introduction:
 
    pages/quick_start.rst
+   pages/engineering.rst
    pages/fsm_cmo.rst
    pages/photovoltaic.rst
    pages/enoppy.rst

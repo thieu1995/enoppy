@@ -25,12 +25,17 @@
 
 # ENOPPY
 
-ENOPPY (Engineering Optimization Problems in Python) provides 66 benchmark
+ENOPPY (Engineering Optimization Problems in Python) provides 108 benchmark
 classes for comparing optimization algorithms. Related papers sometimes use
 different formulations of the same design. Select the module explicitly.
 
 | Module in `enoppy.paper_based` | Classes | Examples |
 | --- | ---: | --- |
+| `truss` | 4 | Static 10-, 17-, 25- and 72-bar sizing |
+| `real_world_2011` | 8 | Radar, antennas, silicon clusters, reactor control, power grids |
+| `dispatch_2011` | 3 | Economic dispatch, daily generation and reservoir scheduling |
+| `design_2020` | 11 | Gearbox, structural topology, compressor, wind farm, inverters |
+| `rwcmop_2021` | 16 | Train crash, process design, beam trade-offs and inverters |
 | `fsm_cmo_2026` | 14 | Two-bar truss, disc brake, front rail, two reactors |
 | `pv_2024` | 3 | Single-, double- and triple-diode models on five measured curves |
 | `ihaoavoa_2022` | 5 | Cantilever beam, speed reducer, rolling bearing |
@@ -70,7 +75,28 @@ residuals `g`. A feasible design has no positive residuals. The default score
 adds `w * sum(max(0, residual))` to each objective and returns a NumPy array.
 Undefined objectives or constraints give a score of positive infinity.
 
-## Engineering benchmarks from 2024–2026
+## Engineering benchmarks in studies from 2022 onward
+
+The [engineering guide](docs/source/pages/engineering.rst) maps the journal
+experiments to **42 additional classes and 60 configurations**. The module
+year identifies the benchmark suite. The table counts a class only once,
+even when several papers use it. For example, `rwcmop_2021` provides
+`RCM01` through `RCM35` by reusing 14 FSM-CMO classes and selecting six
+inverter settings through one class.
+
+```python
+from enoppy.paper_based import dispatch_2011, rwcmop_2021, truss
+
+beam = rwcmop_2021.RCM16()
+mass, tip_deflection = beam.evaluate([0.04, 0.4])
+
+tower = truss.TwentyFiveBarTrussProblem()
+stress, movement = tower.responses(tower.ub)
+
+daily = dispatch_2011.DynamicDispatchProblem(units=10)
+assert daily.n_dims == 216
+assert daily.schedule(daily.lb).shape == (24, 10)
+```
 
 The [FSM-CMO guide](docs/source/pages/fsm_cmo.rst) maps all 14 cases from
 [Li et al., Table 19](https://doi.org/10.1016/j.swevo.2025.102222) to classes.
@@ -88,11 +114,14 @@ x = [0.760787966, 3.10684373e-7, 0.036546949, 52.8897872, 1.477267714]
 print(cell.evaluate(x))  # current RMSE in amperes, about 0.0007730063
 ```
 
-Run both offline examples from a checkout after installation.
+Run the offline examples from a checkout after installation.
 
 ```sh
 python -m examples.example_fsm_cmo
 python -m examples.example_photovoltaic
+python -m examples.example_engineering_designs
+python -m examples.example_real_world
+python -m examples.example_truss
 ```
 
 The 110 voltage/current pairs are adapted from [Ali et al., Supplementary
