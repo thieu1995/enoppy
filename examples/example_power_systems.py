@@ -1,4 +1,9 @@
-"""Construct feasible transfers, inspect AC equations and dispatch six units."""
+"""Construct feasible transfers, inspect AC equations and dispatch six units.
+
+F9 https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
+RC36 https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
+RCM49 and RCM50 https://github.com/P-N-Suganthan/2021-RW-MOP
+"""
 
 import numpy as np
 from scipy.optimize import brentq

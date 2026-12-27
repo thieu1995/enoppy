@@ -1,4 +1,8 @@
-"""Find a feasible uniform sizing and compare it with a published nonuniform tower."""
+"""Find a feasible uniform sizing and compare it with a published nonuniform tower.
+
+Geometry and loading https://doi.org/10.32604/cmes.2022.020819
+Published section sizes https://doi.org/10.3390/math8071087
+"""
 
 import numpy as np
 

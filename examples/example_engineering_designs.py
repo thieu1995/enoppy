@@ -1,4 +1,8 @@
-"""Evaluate the extended CEC design catalogue and find feasible beam trade-offs."""
+"""Evaluate the extended CEC design catalogue and find feasible beam trade-offs.
+
+Single-objective suite https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
+Multi-objective suite https://doi.org/10.1016/j.swevo.2021.100961
+"""
 
 import numpy as np
 

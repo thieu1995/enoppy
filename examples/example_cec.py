@@ -1,4 +1,7 @@
-"""Evaluate a reproducible trial design for every CEC engineering case."""
+"""Evaluate a reproducible trial design for every CEC engineering case.
+
+The case index and source archives are listed in docs/source/pages/cec.rst.
+"""
 
 import numpy as np
 

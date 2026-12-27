@@ -1,4 +1,7 @@
-"""Use CEC 2011 signal and process models and compare generation schedules."""
+"""Use CEC 2011 signal and process models and compare generation schedules.
+
+CEC 2011 F1–F11 definitions and reference software https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
+"""
 
 import numpy as np
 from scipy.optimize import minimize_scalar

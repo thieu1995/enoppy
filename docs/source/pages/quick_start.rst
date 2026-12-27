@@ -4,35 +4,54 @@ Quick start
 Installation
 ------------
 
-Install the current PyPI release with ``python -m pip install enoppy``.
-For a development checkout, run ``python -m pip install -r requirements.txt``
-in the repository root. The MEALPY example requires the optional
-``python -m pip install ".[examples]"`` extra.
+ENOPPY requires Python 3.8 or later, NumPy and SciPy. Install the published
+version with ``python -m pip install enoppy``. To use the code on a development
+branch before it is released, run ``python -m pip install .`` from its root.
+For an editable installation with test and build tools use
+``python -m pip install -r requirements.txt``. See :doc:`examples` for
+the optional MEALPY installation.
+
+.. code-block:: python
+
+   import enoppy
+   from enoppy import cec
+
+   print(enoppy.__version__)
+   assert [len(cec.problem_ids(year)) for year in (2011, 2020, 2021)] == [22, 57, 50]
 
 Evaluate a design
 -----------------
 
 Select the module explicitly because similar problems from different
 papers can use different objective functions, constraints or bounds.
-See :doc:`fsm_cmo` for multi-objective designs and :doc:`photovoltaic`
-for parameter estimation from measured data.
+See :doc:`paper_models` for paper aliases, :doc:`cec` for competition codes,
+:doc:`fsm_cmo` for multi-objective designs and :doc:`photovoltaic` for
+parameter estimation from measured data.
 
 .. code-block:: python
 
+   import numpy as np
    from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
 
    problem = SpeedReducerProblem()
-   candidate = problem.create_solution()
+   rng = np.random.default_rng(42)
+   candidate = rng.uniform(problem.lb, problem.ub)
    design = problem.amend_position(candidate)
-   print(problem.get_objs(design))
-   print(problem.get_cons(design))
-   print(problem.evaluate(candidate))
+   objectives = problem.get_objs(design)
+   residuals = problem.get_cons(design)
+   score = problem.evaluate(candidate)
+   np.testing.assert_allclose(score, objectives + problem.w * np.maximum(0, residuals).sum())
+   assert problem.n_fe == 1
 
 The bounds describe the optimizer's candidate vector. The decoded design
 may use integer counts or actual values from a table. Pass the original
 candidate to ``evaluate``, which performs its own decoding. For example,
 the first variable of ``SpringProblem`` is a wire diameter index. Passing
 the decoded diameter back to ``evaluate`` would interpret it as another index.
+The evaluator checks shape, real values and finiteness. It does not repair
+out-of-bounds inputs. Pass ``problem.bounds`` to the optimizer. Use
+``problem.create_solution()`` to sample with NumPy's global generator, or a
+local generator as above to isolate the seed.
 
 Constraints and penalties
 -------------------------
@@ -58,7 +77,22 @@ nonfinite inputs if the problem has singular points.
        return objectives.sum() + 1e5 * (violations ** 2).sum()
 
    problem = HTBP(f_penalty=penalty)
-   print(problem.evaluate([7, 6, 6e-6, 5]))
+   x = np.array([7, 6, 6e-6, 5])
+   assert np.all(problem.get_cons(x) <= 0)
+   np.testing.assert_allclose(problem.evaluate(x), problem.get_objs(x).sum())
+   assert np.isposinf(problem.evaluate([7, 7, 6e-6, 5]))  # equal radii
+
+Moving from 0.1.1 to 1.0.0
+--------------------------
+
+* Remove any extra decoding step **before** calling ``evaluate``. Direct
+  calls to ``get_objs`` and ``get_cons`` still take a decoded design.
+* Use ``n_eq_cons`` and ``n_ineq_cons`` to allocate residual arrays. A
+  missing constraint type has count zero and returns an empty vector.
+  The MOEOSMA batch plant now exposes ten individual inequalities.
+* Rerun comparisons that depend on the corrected models, including
+  MOEOSMA bulk carriers. The CEC 2021 RCM17 variant keeps its original
+  scoring conventions. Cite the chosen formulation as described in :doc:`support`.
 
 Adding a benchmark
 ------------------

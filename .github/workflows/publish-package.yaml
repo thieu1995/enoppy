@@ -24,17 +24,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install . pytest pytest-cov
       - run: python -m pytest -W error --junitxml=junit/results.xml --cov=enoppy tests
-      - name: Run engineering examples
+      - name: Run the core examples against the installed package
         run: |
-          python -W error -m examples.example_fsm_cmo
-          python -W error -m examples.example_photovoltaic
-          python -W error -m examples.example_engineering_designs
-          python -W error -m examples.example_real_world
-          python -W error -m examples.example_truss
-          python -W error -m examples.example_cec
-          python -W error -m examples.example_trajectories
-          python -W error -m examples.example_power_systems
-          python -W error -m examples.example_rations
+          for example in examples/example_*.py; do
+            # The build job also installs and checks the optional solver.
+            if [[ "$example" == examples/example_with_mealpy.py ]]; then continue; fi
+            echo "Running $example"
+            python -I -W error "$example"
+          done
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -52,9 +49,13 @@ jobs:
       - run: python -m flake8 enoppy tests examples setup.py
       - run: python -m build
       - run: python -m twine check --strict dist/*
-      - name: Check installed wheel and documentation
+      - name: Check installed wheel, all examples and documentation
+        env:
+          TQDM_DISABLE: "1"
         run: |
-          python -m pip install dist/*.whl -r docs/requirements.txt
+          wheel=(dist/*.whl)
+          python -m pip install "${wheel[0]}[examples]" -r docs/requirements.txt
+          python -m pip check
           python -I - <<'PY'
           import enoppy
           from importlib.metadata import metadata
@@ -62,15 +63,10 @@ jobs:
           assert enoppy.__version__ == package["Version"]
           assert package["Requires-Python"] == ">=3.8"
           PY
-          python -I examples/example_fsm_cmo.py
-          python -I examples/example_photovoltaic.py
-          python -I -W error examples/example_engineering_designs.py
-          python -I -W error examples/example_real_world.py
-          python -I -W error examples/example_truss.py
-          python -I -W error examples/example_cec.py
-          python -I -W error examples/example_trajectories.py
-          python -I -W error examples/example_power_systems.py
-          python -I -W error examples/example_rations.py
+          for example in examples/example_*.py; do
+            echo "Running $example"
+            python -I -W error "$example"
+          done
           python -m sphinx -W -b html docs/source docs/_build/html
       - uses: actions/upload-artifact@v5
         with:

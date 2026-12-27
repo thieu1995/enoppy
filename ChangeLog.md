@@ -1,5 +1,15 @@
 # Version 1.0.0 (unreleased)
 
+## Documentation and validation
+
+- Add a [guide to the 49 original paper designs](docs/source/pages/paper_models.rst),
+  a [migration guide](docs/source/pages/quick_start.rst) and a
+  [runnable example index](docs/source/pages/examples.rst). Record source
+  papers, variants, variable order and objective directions.
+- Exercise the Python blocks in README and the Sphinx guides, check the
+  catalogue and run all twelve examples against the installed wheel.
+  Importing an example no longer starts a search.
+
 ## New engineering problems
 
 - Complete the [CEC engineering suites](docs/source/pages/cec.rst) with
@@ -26,6 +36,11 @@
 
 ## Benchmark results
 
+- Correct the MOEOSMA bulk carrier's sea days, annual capital cost and
+  length-to-draft limit. Rerun prior comparisons for this model. RCM17
+  retains its separate competition equations.
+- Match the PDO column's upper thickness residual to its 0.8 limit.
+  Add `ReinforcedConcreteBeamProblem` as an alias for the original spelling.
 - Correct the speed reducer coefficient and second shaft stress reported in
   [#4](https://github.com/thieu1995/enoppy/issues/4). The example has a small
   stress violation, so its penalized score differs from its objective.
@@ -49,6 +64,8 @@
 - Constraint counts now include zero for missing types. The default penalty
   uses floating point and returns positive infinity for undefined designs.
   Malformed and nonfinite input vectors raise `ValueError` before counting an evaluation.
+- Reject complex candidates and values too large for a floating-point
+  representation before decoding.
 - Validators reject fractional integers, nonfinite numbers and incomplete bounds.
   Unknown labels raise `ValueError` during encoding.
 - NumPy and SciPy are the runtime dependencies. Install `enoppy[examples]`

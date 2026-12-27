@@ -11,8 +11,13 @@ from setuptools import setup, find_packages
 
 def readme():
     with open('README.md', encoding='utf-8') as f:
-        README = f.read()
-    return README
+        text = f.read()
+    # GitHub resolves links within the current checkout. The long
+    # description on PyPI needs absolute targets for those same pages.
+    repository = "https://github.com/thieu1995/enoppy/blob/main/"
+    for path in ("docs/source/pages/", "ChangeLog.md", "CORRECTIONS.md"):
+        text = text.replace("](" + path, "](" + repository + path)
+    return text
 
 
 setup(

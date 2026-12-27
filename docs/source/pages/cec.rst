@@ -27,7 +27,9 @@ counter. The case identifier is a string. In particular, ``F11.1`` and
    x[:37] = 0.98
    objectives, residuals = p.evaluate(x)
 
-All objectives are minimized. D, M, G and H below count variables, objectives,
+Use minimization for the CEC scores. RC28 retains the positive load rating
+of the evaluator. See :doc:`paper_models` for an example of maximizing
+physical capacity. D, M, G and H below count variables, objectives,
 inequalities and equalities. Bounds are separate. Check ``p.lb`` and ``p.ub``
 before evaluating a candidate. For mixed variables, call ``p.amend_position(x)``
 before passing the design to ``get_objs``, ``get_ineq_cons`` or ``get_eq_cons``.
@@ -86,7 +88,7 @@ ENOPPY exposes ``h`` separately and applies the standard penalty by default.
    supply, demand = np.split(-p.get_eq_cons(p.lb), [6])
    x = (np.outer(supply, demand) / supply.sum()).ravel()
    assert np.all(p.get_cons(x) <= 0)
-   print(p.evaluate(x))  # approximately [78.02144231]
+   np.testing.assert_allclose(p.evaluate(x), [78.02144231])
 
 Hydrothermal case 3
 ~~~~~~~~~~~~~~~~~~~

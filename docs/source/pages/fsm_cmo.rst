@@ -172,7 +172,9 @@ comparing results across implementations.
   and frequency scale. RCM06 uses the shaft stress limit 1300. RCM11
   uses 305700 in objective three and +4051.02 in constraint three.
   RCM17 uses the executable's speed-independent Froude expression,
-  beam exponent 0.6 and capital cost multiplier 0.26.
+  beam exponent 0.6 and sea days proportional to speed. The MOEOSMA
+  ship in :doc:`paper_models` divides by speed and uses a beam exponent
+  of 0.7. Both use a capital cost multiplier of 0.26.
 
 .. warning::
 

@@ -14,7 +14,7 @@ sys.path.insert(0, str(root))
 # -- Project information -----------------------------------------------------
 
 project = 'ENOPPY'
-copyright = '2023, Thieu'
+copyright = '2023–2026, Thieu'
 author = 'Thieu'
 
 # The full version, including alpha/beta/rc tags

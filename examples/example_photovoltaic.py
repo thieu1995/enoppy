@@ -1,4 +1,8 @@
-"""Run with python -m examples.example_photovoltaic from the repository root."""
+"""Run with python -m examples.example_photovoltaic from the repository root.
+
+Model https://doi.org/10.1016/j.eswa.2024.124777
+Measurements https://doi.org/10.3389/fenrg.2022.1028816.s001
+"""
 
 import numpy as np
 from scipy.optimize import least_squares

@@ -1,4 +1,8 @@
-"""Evaluate a beef mix and solve three dairy rations with SciPy."""
+"""Evaluate a beef mix and solve three dairy rations with SciPy.
+
+The feed tables and targets come from section 2.6 of the CEC 2020 report.
+https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
+"""
 
 import numpy as np
 from scipy.optimize import linprog

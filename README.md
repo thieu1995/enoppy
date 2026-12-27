@@ -1,33 +1,23 @@
-
 <p align="center"><img src="https://raw.githubusercontent.com/thieu1995/enoppy/main/.github/img/logo.png" alt="ENOPPY" title="ENOPPY"/></p>
 
 ---
 
-
 [![GitHub release](https://img.shields.io/github/v/release/thieu1995/enoppy.svg)](https://github.com/thieu1995/enoppy/releases)
-[![Wheel](https://img.shields.io/pypi/wheel/enoppy.svg)](https://pypi.org/project/enoppy/)
-[![PyPI version](https://badge.fury.io/py/enoppy.svg)](https://badge.fury.io/py/enoppy)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/enoppy.svg)
-![PyPI - Status](https://img.shields.io/pypi/status/enoppy.svg)
-![PyPI - Downloads](https://img.shields.io/pypi/dm/enoppy.svg)
-[![Downloads](https://pepy.tech/badge/enoppy)](https://pepy.tech/project/enoppy)
 [![Tests & Publishes to PyPI](https://github.com/thieu1995/enoppy/actions/workflows/publish-package.yaml/badge.svg)](https://github.com/thieu1995/enoppy/actions/workflows/publish-package.yaml)
-![GitHub Release Date](https://img.shields.io/github/release-date/thieu1995/enoppy.svg)
 [![Documentation Status](https://readthedocs.org/projects/enoppy/badge/?version=latest)](https://enoppy.readthedocs.io/en/latest/?badge=latest)
 [![Chat](https://img.shields.io/badge/Chat-on%20Telegram-blue)](https://t.me/+fRVCJGuGJg1mNDg1)
-[![Average time to resolve an issue](http://isitmaintained.com/badge/resolution/thieu1995/enoppy.svg)](http://isitmaintained.com/project/thieu1995/enoppy "Average time to resolve an issue")
-[![Percentage of issues still open](http://isitmaintained.com/badge/open/thieu1995/enoppy.svg)](http://isitmaintained.com/project/thieu1995/enoppy "Percentage of issues still open")
-![GitHub contributors](https://img.shields.io/github/contributors/thieu1995/enoppy.svg)
-[![GitTutorial](https://img.shields.io/badge/PR-Welcome-%23FF8300.svg?)](https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.7953206.svg)](https://doi.org/10.5281/zenodo.7953206)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-
 
 # ENOPPY
 
 ENOPPY (Engineering Optimization Problems in Python) provides 124 benchmark
 classes for comparing optimization algorithms. Related papers sometimes use
-different formulations of the same design. Select the module explicitly.
+different formulations of the same design. Start with the [quick start and
+migration guide](docs/source/pages/quick_start.rst), the
+[CEC case index](docs/source/pages/cec.rst) or the
+[paper-specific catalogue](docs/source/pages/paper_models.rst).
 
 | Module in `enoppy.paper_based` | Classes | Examples |
 | --- | ---: | --- |
@@ -51,15 +41,17 @@ ENOPPY is licensed under GPLv3 and requires Python 3.8 or later, NumPy and SciPy
 
 Install the [published release](https://pypi.org/project/enoppy/) with
 `python -m pip install enoppy`. For a checkout of this branch, run
-`python -m pip install .` from the repository root.
+`python -m pip install .` from the repository root. The examples on this branch use the 1.0.0 API.
+Use the checkout installation until that version is published.
 
 ## Evaluate a candidate
 
 ```python
+import numpy as np
 from enoppy.paper_based.moeosma_2023 import SpeedReducerProblem
 
 problem = SpeedReducerProblem()
-candidate = problem.create_solution()
+candidate = np.random.default_rng(42).uniform(problem.lb, problem.ub)
 design = problem.amend_position(candidate)
 print("Design", design)
 print("Objectives", problem.get_objs(design))
@@ -76,6 +68,10 @@ to `evaluate()` so it decodes exactly once.
 residuals `g`. A feasible design has no positive residuals. The default score
 adds `w * sum(max(0, residual))` to each objective and returns a NumPy array.
 Undefined objectives or constraints give a score of positive infinity.
+The input must be a finite, real vector. Keep it within the encoded bounds.
+To maximize the IHAOAVOA bearing capacity, negate the raw capacity before
+adding a penalty. The [bearing example](docs/source/pages/paper_models.rst)
+shows how to implement this callback.
 
 ## CEC engineering suites
 
@@ -130,19 +126,31 @@ The [photovoltaic guide](docs/source/pages/photovoltaic.rst) covers measured
 data, parameter units, publications and comparisons with reported RMSEs.
 
 ```python
+import numpy as np
 from enoppy.paper_based import fsm_cmo_2026 as fsm, pv_2024 as pv
 
 brake = fsm.DiscBrakeProblem()
-print(brake.evaluate([60, 90, 1500, 12]))  # [2.4255, 4.78557505]
+np.testing.assert_allclose(brake.evaluate([60, 90, 1500, 12]), [2.4255, 4.78557505])
 
 cell = pv.SDM(device="RTC")
 x = [0.760787966, 3.10684373e-7, 0.036546949, 52.8897872, 1.477267714]
-print(cell.evaluate(x))  # current RMSE in amperes, about 0.0007730063
+np.testing.assert_allclose(cell.evaluate(x), [0.0007730063], rtol=1e-7)
 ```
 
-Run the offline examples from a checkout after installation.
+The 110 voltage/current pairs are adapted from [Ali et al., Supplementary
+Table S1](https://doi.org/10.3389/fenrg.2022.1028816.s001) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Runnable examples
+
+The [example guide](docs/source/pages/examples.rst) covers all twelve
+scripts, including constraints with SciPy and weighted scores with MEALPY.
+From an installed checkout or unpacked source archive, run any of the
+following offline examples.
 
 ```sh
+python -m examples.example_engineering_paper
+python -m examples.example_with_scipy
 python -m examples.example_fsm_cmo
 python -m examples.example_photovoltaic
 python -m examples.example_engineering_designs
@@ -154,9 +162,12 @@ python -m examples.example_power_systems
 python -m examples.example_rations
 ```
 
-The 110 voltage/current pairs are adapted from [Ali et al., Supplementary
-Table S1](https://doi.org/10.3389/fenrg.2022.1028816.s001) under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+For the optional seeded MEALPY search, install the examples extra.
+
+```sh
+python -m pip install ".[examples]"
+python -m examples.example_with_mealpy
+```
 
 ## Use a custom penalty
 
@@ -177,10 +188,6 @@ problem = HTBP(f_penalty=penalty)
 print(problem.evaluate([7, 6, 6e-6, 5]))
 ```
 
-See the [examples](https://github.com/thieu1995/enoppy/tree/main/examples)
-for SciPy and MEALPY. Install the optional MEALPY dependency with
-`python -m pip install ".[examples]"` in the checkout.
-
 ## Development
 
 ```sh
@@ -188,26 +195,27 @@ python -m pip install -r requirements.txt
 python -m pytest -W error tests
 python -m flake8 enoppy tests examples setup.py
 python -m build
-python -m twine check dist/*
+python -m twine check --strict dist/*
+python -m pip install -r docs/requirements.txt
+python -m sphinx -W -b html docs/source docs/_build/html
 ```
 
 `enoppy.engineer.Engineer` validates and decodes each candidate, evaluates
 the objectives and constraints, and calls the penalty function. Problem
 classes provide the formulas and bounds. The catalogue tests discover each
 class once, including classes with short aliases. Add numerical reference
-cases under `tests/paper_based` when changing a formula.
+cases under `tests/paper_based` when changing a formula. Tests also run
+each Python code block in the README and guides independently.
 
 See [benchmark corrections](CORRECTIONS.md) for the numerical changes in
 1.0.0 and [the changelog](ChangeLog.md) for compatibility notes.
 
 ## Support
 
-* Official source code repo: https://github.com/thieu1995/enoppy
-* Official document: https://enoppy.readthedocs.io/
-* Download releases: https://pypi.org/project/enoppy/
-* Issue tracker: https://github.com/thieu1995/enoppy/issues
-* Notable changes log: https://github.com/thieu1995/enoppy/blob/main/ChangeLog.md
-* Join our telegram community: [link](https://t.me/+fRVCJGuGJg1mNDg1)
+* [Source code](https://github.com/thieu1995/enoppy) and [release notes](ChangeLog.md)
+* [Documentation](https://enoppy.readthedocs.io/) and [PyPI releases](https://pypi.org/project/enoppy/)
+* [Report a discrepancy](https://github.com/thieu1995/enoppy/issues) with your input vector and the expected and observed results
+* [Telegram community](https://t.me/+fRVCJGuGJg1mNDg1)
 
 * Related projects in optimization and machine learning
 	* https://github.com/thieu1995/mealpy
@@ -222,12 +230,14 @@ See [benchmark corrections](CORRECTIONS.md) for the numerical changes in
     * https://github.com/thieu1995/reflame
     * https://github.com/aiir-team
 
-# Acknowledgments
+## Citation
 
-If you are using enoppy in your project, we would appreciate citations:
+Cite ENOPPY and the source of the chosen benchmark. Record the version or
+commit, variable encoding, constraint handling and solver settings. Cite
+MEALPY when you use it to run the search.
 
-```code 
-@software{nguyen_van_thieu_2023_7953207,
+```bibtex
+@software{enoppy,
   author       = {Nguyen Van Thieu},
   title        = {ENOPPY: A Python Library for Engineering Optimization Problems},
   year         = 2023,
@@ -247,17 +257,21 @@ If you are using enoppy in your project, we would appreciate citations:
 ```
 
 
-## References 
+## References
 
+The [source and citation guide](docs/source/pages/support.rst) links the
+competition archives, equations and measurement tables. The paper modules
+use the following benchmark studies.
 
-#### paper_based
-
-
-* **ihaoavoa_2022**: Xiao, Y., Guo, Y., Cui, H., Wang, Y., Li, J., & Zhang, Y. (2022). IHAOAVOA: An improved hybrid aquila optimizer and African vultures optimization algorithm for global optimization problems. Mathematical Biosciences and Engineering, 19(11), 10963-11017.
-
-* **moeosma_2023**: Luo, Q., Yin, S., Zhou, G., Meng, W., Zhao, Y., & Zhou, Y. (2023). Multi-objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems. Structural and Multidisciplinary Optimization, 66(5), 114.
-
-* **pdo_2022**: Ezugwu, A. E., Agushaka, J. O., Abualigah, L., Mirjalili, S., & Gandomi, A. H. (2022). Prairie dog optimization algorithm. Neural Computing and Applications, 34(22), 20017-20065.
-
-* **rwco_2020**: Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S. (2020). A test-suite of non-convex constrained optimization problems from the real-world and some baseline results. Swarm and Evolutionary Computation, 56, 100693.
-
+| Module | Study |
+| --- | --- |
+| `ihaoavoa_2022` | [Xiao et al. (2022), IHAOAVOA, sections 5.1–5.5](https://doi.org/10.3934/mbe.2022512) |
+| `moeosma_2023` | [Luo et al. (2023), multi-objective equilibrium optimizer slime mould algorithm](https://doi.org/10.1007/s00158-023-03568-y) |
+| `pdo_2022` | [Ezugwu et al. (2022), Prairie Dog Optimization Algorithm](https://doi.org/10.1007/s00521-022-07530-9) |
+| `rwco_2020`, `design_2020` | [Kumar et al. (2020), constrained real-world problems](https://doi.org/10.1016/j.swevo.2020.100693) |
+| `rwcmop_2021` | [Kumar et al. (2021), constrained multi-objective problems](https://doi.org/10.1016/j.swevo.2021.100961) |
+| `power_systems` | [CEC 2020 network tables](https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation) and [CEC 2021 evaluator](https://github.com/P-N-Suganthan/2021-RW-MOP) |
+| `real_world_2011`, `dispatch_2011`, `trajectory_2011` | [CEC 2011 competition archive](https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems) |
+| `truss` | [CMES truss sizing study](https://doi.org/10.32604/cmes.2022.020819) and [CNNT-PSO reference designs](https://doi.org/10.3390/math8071087) |
+| `fsm_cmo_2026` | [Li et al. (2026), Table 19](https://doi.org/10.1016/j.swevo.2025.102222) |
+| `pv_2024` | [Abdel-Basset et al. (2024), Table 2 and equation 9](https://doi.org/10.1016/j.eswa.2024.124777) |

@@ -57,7 +57,8 @@ For solver settings, budgets and statistical comparisons consult the linked arti
 Use a benchmark
 ---------------
 
-All objectives are minimized. Stay inside ``lb`` and ``ub``. For a solver that
+Use minimization for these benchmark scores. RC28 returns positive capacity
+as explained below. Stay inside ``lb`` and ``ub``. For a solver that
 handles constraints directly, decode the candidate once and inspect the raw
 objectives and residuals. Pass the original candidate to ``evaluate`` to get
 a penalized score. A positive residual is a violation. Equality residuals
@@ -70,7 +71,8 @@ come first, transformed to ``abs(h) - epsilon``, followed by inequalities.
 
    spring = rwcmop_2021.RCM15()
    candidate = [10.4, 1.5, 37.6]
-   x = spring.amend_position(candidate)       # [10, 1.5, 38]
+   x = spring.amend_position(candidate)
+   np.testing.assert_allclose(x, [10, 1.5, 38])
    volume, stress = spring.get_objs(x)
    feasible = np.all(spring.get_cons(x) <= 0)
    score = spring.evaluate(candidate)
@@ -200,8 +202,8 @@ against ``m``. This changes both the scale and the feasible set.
    angles = np.linspace(1, 89, 30)
    single = rw.InverterProblem(levels=11)  # equivalent to rw.RC49()
    multi = mo.RCM34()
-   print(single.get_eq_cons(angles))       # [0.99367402]
-   print(multi.evaluate(angles))           # [2.80306903, 5.4143427]
+   np.testing.assert_allclose(single.get_eq_cons(angles), [0.99367402])
+   np.testing.assert_allclose(multi.evaluate(angles), [2.80306903, 5.4143427])
 
 Signal, material and process models
 -----------------------------------
@@ -290,7 +292,7 @@ compare consecutive hours. An open zone permits both endpoints.
    assert x.shape == (216,)
    generation = daily.schedule(x)  # shape (24, 10)
    assert (generation[:, 9] == 55).all()
-   print(daily.get_eq_cons(x)[:2])  # [-488., -414.]
+   assert daily.get_eq_cons(x)[:2].tolist() == [-488., -414.]
 
 Hydrothermal candidates contain four discharges per hour. Reservoirs 1
 and 2 feed reservoir 3 after two and three hours. Reservoir 3 feeds

@@ -1,4 +1,7 @@
-"""Run with python -m examples.example_fsm_cmo from the repository root."""
+"""Run with python -m examples.example_fsm_cmo from the repository root.
+
+The 14 cases follow Li et al., Table 19, https://doi.org/10.1016/j.swevo.2025.102222.
+"""
 
 import numpy as np
 
