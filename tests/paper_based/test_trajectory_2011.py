@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.integrate import solve_ivp
 
 from enoppy.paper_based import trajectory_2011 as orbit
 
@@ -49,6 +50,45 @@ def test_trajectory_search_box(cls):
     samples = np.random.default_rng(42).uniform(p.lb, p.ub, (20, p.n_dims))
     for x in [p.lb, p.ub, *samples]:
         assert 0 < p.evaluate(x)[0] < np.inf
+
+
+def test_messenger_legs_against_numerical_integration(monkeypatch):
+    # This ESA row is labelled 1.983 km/s. Independently integrate the
+    # coasts and check that all six Lambert arcs reach the intended planet.
+    candidate = [
+        2037.7936501399943, 4.035829738138824, 0.555436051620218, 0.636393238132614,
+        451.4477503556057, 224.6942088673417, 221.88017709145203, 265.15167064870457,
+        358.2884006017179, 534.2128416884613, 0.538362042300023, 0.753339114855577,
+        0.719294670714628, 0.750352217362636, 0.830544140272688, 0.902346174479331,
+        1.424520437366302, 1.100327418086428, 1.050586612441532, 1.164323431714812,
+        1.072024806423244, 2.820081320974608, 1.515793529485625, 2.58829268511721,
+        1.756804428126312, 1.530086523658156,
+    ]
+    propagate, lambert = orbit._propagate, orbit._lambert
+
+    def rhs(t, state):
+        radius = state[:3]
+        return np.r_[state[3:], -orbit._SUN * radius / np.linalg.norm(radius)**3]
+
+    def check_arc(position, velocity, seconds, expected_position, expected_velocity):
+        result = solve_ivp(rhs, (0, seconds), np.r_[position, velocity], method="DOP853", rtol=1e-12, atol=1e-13)
+        assert result.success
+        np.testing.assert_allclose(result.y[:3, -1], expected_position, atol=0.1, rtol=0)
+        np.testing.assert_allclose(result.y[3:, -1], expected_velocity, atol=1e-7, rtol=0)
+
+    def coast(start, velocity, seconds):
+        end, last = propagate(start, velocity, seconds)
+        check_arc(start, velocity, seconds, end, last)
+        return end, last
+
+    def transfer(start, end, seconds):
+        first, last = lambert(start, end, seconds)
+        check_arc(start, first, seconds, end, last)
+        return first, last
+
+    monkeypatch.setattr(orbit, "_propagate", coast)
+    monkeypatch.setattr(orbit, "_lambert", transfer)
+    assert orbit.MessengerFullProblem().evaluate(candidate)[0] == pytest.approx(1.98588449, abs=1e-6)
 
 
 def test_circular_coast_after_one_and_a_quarter_turns():

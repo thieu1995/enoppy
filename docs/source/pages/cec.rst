@@ -133,6 +133,14 @@ tables to the reported precision. The trajectory example evaluates two
 other published designs. The transfer solver uses
 `Izzo's time-of-flight formulation <https://arxiv.org/abs/1403.2705>`_.
 
+When comparing with the ESA tables, record the actual candidate vector.
+Two identical vectors are listed at 2.113 and 2.104 km/s for Messenger,
+and another pair at 8.385 and 8.383 km/s for Cassini. For the Messenger
+vector starting at epoch 2037.79365014, ENOPPY obtains 1.98588449 km/s
+while the table lists 1.983 km/s. The trajectory tests check each coast
+and transfer for this vector by integrating the two-body equations with
+SciPy. The cause of the difference from the table remains unresolved.
+
 CEC 2020
 --------
 
