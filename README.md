@@ -39,10 +39,9 @@ ENOPPY is licensed under GPLv3 and requires Python 3.8 or later, NumPy and SciPy
 
 ## Installation
 
-Install the [published release](https://pypi.org/project/enoppy/) with
-`python -m pip install enoppy`. For a checkout of this branch, run
-`python -m pip install .` from the repository root. The examples on this branch use the 1.0.0 API.
-Use the checkout installation until that version is published.
+Install [ENOPPY 1.0.0](https://pypi.org/project/enoppy/1.0.0/) with
+`python -m pip install enoppy==1.0.0`. To install from a source checkout,
+run `python -m pip install .` from the repository root.
 
 ## Evaluate a candidate
 

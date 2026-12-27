@@ -4,9 +4,9 @@ Quick start
 Installation
 ------------
 
-ENOPPY requires Python 3.8 or later, NumPy and SciPy. Install the published
-version with ``python -m pip install enoppy``. To use the code on a development
-branch before it is released, run ``python -m pip install .`` from its root.
+ENOPPY requires Python 3.8 or later, NumPy and SciPy. Install version 1.0.0 with
+``python -m pip install enoppy==1.0.0``. To install from a source checkout, run
+``python -m pip install .`` from the repository root.
 For an editable installation with test and build tools use
 ``python -m pip install -r requirements.txt``. See :doc:`examples` for
 the optional MEALPY installation.

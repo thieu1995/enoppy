@@ -1,4 +1,4 @@
-# Version 1.0.0 (unreleased)
+# Version 1.0.0 (2026-12-27)
 
 ## Documentation and validation
 
