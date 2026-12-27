@@ -4,26 +4,28 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-import numpy as np
 from abc import ABC
+
+import numpy as np
 
 
 class Engineer(ABC):
     """
-    Defines an abstract class for engineering design problems.
+    Base class for single- and multi-objective engineering problems.
 
     Subclasses define the bounds, objectives and constraint residuals.
     The shared evaluator decodes a candidate once and applies the penalty.
 
     Attributes
     ----------
-    f_global : float
-        The global optimum of the evaluated function.
-    x_global : np.ndarray
-        A list of vectors that provide the locations of the global minimum.
-        Note that some problems have multiple global minima, not all of which may be listed.
+    epsilon : float
+        Equality tolerance for this formulation. A signed residual h
+        contributes a violation only when its absolute value exceeds epsilon.
+    w : float
+        Weight applied to the sum of violations by the default penalty.
     n_fe : int
-        The number of function evaluations that the object has been asked to calculate.
+        Number of decoded candidates submitted to the evaluator. Direct
+        calls to the objective and constraint methods leave this unchanged.
     """
 
     name = "Benchmark name"
@@ -50,9 +52,7 @@ class Engineer(ABC):
         self.w = 1e8
 
     def get_objs(self, x):
-        """
-        Compute the values of the objective functions for a given set of input values.
-        """
+        """Return the raw objective vector for a decoded design."""
         raise NotImplementedError("Subclasses must implement get_objs")
 
     def get_cons(self, x):
@@ -68,33 +68,26 @@ class Engineer(ABC):
         return np.concatenate((equalities, self.get_ineq_cons(x)))
 
     def get_eq_cons(self, x):
-        """
-        Compute the values of the equality constraint functions for a given set of input values.
-        """
+        """Return signed equality errors for a decoded design, before tolerance."""
         if self.n_eq_cons:
             raise NotImplementedError("Missing equality constraints")
         return np.empty(0)
 
     def get_ineq_cons(self, x):
-        """
-        Compute the values of the inequality constraint functions for a given set of input values.
-        """
+        """Return inequality residuals for a decoded design. Positive values violate limits."""
         if self.n_ineq_cons:
             raise NotImplementedError("Missing inequality constraints")
         return np.empty(0)
 
     def get_paras(self):
-        """
-        Return the parameters of the problem. Depended on function
-        """
-        default = {"bounds": self._bounds, "n_dims": self._n_dims, }
-        return {**default, **self.paras}
+        """Return candidate bounds, dimension and any model-specific settings."""
+        return {"bounds": self.bounds, "n_dims": self.n_dims, **self.paras}
 
     @property
     def bounds(self):
         """
-        The lower/upper bounds to be used for optimization problem. This a 2D-matrix of [lower, upper] array that contain the lower and upper
-        bounds for the problem. The problem should not be asked for evaluation outside these bounds. ``len(bounds) == n_dims``.
+        One (lower, upper) pair per encoded variable. Pass these bounds
+        to the optimizer. Evaluation does not clip out-of-range candidates.
         """
         return self._bounds
 
@@ -176,26 +169,35 @@ class Engineer(ABC):
 
     def create_solution(self):
         """
-        Create a random solution for the current problem
-
-        Returns
-        -------
-        solution: np.ndarray
-            The random solution
+        Sample a uniform candidate within the box using NumPy's global RNG.
+        Other constraints can still be violated. For reproducible samples
+        with a local generator, use ``rng.uniform(problem.lb, problem.ub)``.
         """
         return np.random.uniform(self.lb, self.ub)
 
-    def check_solution(self, x):
-        """
-        Check that the input is a finite, one-dimensional candidate.
+    @staticmethod
+    def _real_vector(x):
+        if isinstance(x, np.ndarray) and x.dtype == float:
+            return np.asarray(x)
+        # Converting a complex ndarray directly to float can discard its
+        # imaginary part and accidentally evaluate a different design.
+        try:
+            x = np.asarray(x)
+            # Object arrays can hide NumPy complex scalars from iscomplexobj.
+            if np.iscomplexobj(x) or (x.dtype.kind == "O" and any(np.iscomplexobj(v) for v in x.flat)):
+                raise ValueError("Solution variables must be real.")
+            # A finite long double can exceed the float64 range. Let the
+            # finiteness check below report this as an invalid candidate.
+            with np.errstate(over="ignore"):
+                return np.asarray(x, dtype=float)
+        except (TypeError, OverflowError) as exc:
+            raise ValueError("Solution variables must be real numbers representable as floats.") from exc
 
-        Parameters
-        ----------
-        x : np.ndarray
-            The solution
-        """
-        if np.shape(x) != (self.n_dims,):
-            raise ValueError(f"Expected a vector of {self.n_dims} variables, got shape {np.shape(x)}.")
+    def check_solution(self, x):
+        """Raise ValueError for a malformed, complex or nonfinite candidate."""
+        x = self._real_vector(x)
+        if x.shape != (self.n_dims,):
+            raise ValueError(f"Expected a vector of {self.n_dims} variables, got shape {x.shape}.")
         if not np.all(np.isfinite(x)):
             raise ValueError("Solution variables must be finite.")
 
@@ -208,6 +210,7 @@ class Engineer(ABC):
         return objectives + self.w * np.maximum(constraints, 0).sum()
 
     def check_penalty_func(self, func=None):
+        """Set a callback accepting objectives and residuals, or restore the default."""
         if callable(func):
             self.f_penalty = func
         else:
@@ -221,7 +224,7 @@ class Engineer(ABC):
         Parameters
         ----------
         x : np.ndarray, list, tuple
-            The candidate vector for evaluating the benchmark problem. Must have ``len(x) == self.n_dims``.
+            A finite, real vector of shape ``(n_dims,)`` within the search bounds.
 
         Returns
         -------
@@ -229,7 +232,7 @@ class Engineer(ABC):
             The default returns one penalized value per objective. A singular
             design with undefined objectives or constraints receives +infinity.
         """
-        x = np.asarray(x, dtype=float)
+        x = self._real_vector(x)
         self.check_solution(x)
         design = self.amend_position(x)
         self.n_fe += 1

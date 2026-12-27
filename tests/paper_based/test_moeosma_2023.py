@@ -1,11 +1,30 @@
-#!/usr/bin/env python
-# Created by "Thieu" at 13:57, 07/05/2023 ----------%                                                                               
-#       Email: nguyenthieu2102@gmail.com            %                                                    
-#       Github: https://github.com/thieu1995        %                         
-# --------------------------------------------------%
+"""MOEOSMA objective and constraint checks. See https://doi.org/10.1007/s00158-023-03568-y."""
+
+import numpy as np
 
 from enoppy.paper_based import moeosma_2023
-import numpy as np
+
+
+def test_bulk_carrier_voyage_and_annual_cost():
+    # Augusto et al., Appendix A, https://doi.org/10.1590/S0101-74382012005000014
+    # Independent reference calculation for a 5000 nautical mile round trip.
+    p = moeosma_2023.BCP()
+    x = [190, 30, 16, 10.5, 14, 0.7]
+    days = 5000 / (24 * 14)
+    cargo = 33637.83504963422
+    annual = cargo * 350 / (days + 2 * (cargo / 8000 + 0.5))
+    capital, running, voyage = 2564467.34383194, 918937.47418637, 907143.83300603
+    cost, lightship, negative_cargo = p.evaluate(x)
+    assert np.all(p.get_cons(x) <= 0)
+    np.testing.assert_allclose([lightship, negative_cargo], [8474.071884167206, -annual], rtol=1e-10)
+    np.testing.assert_allclose(cost * annual, capital + running + voyage, rtol=1e-10)
+
+
+def test_bulk_carrier_length_over_draft_limit():
+    p = moeosma_2023.BCP()
+    # At a 10 m draft, 190 m is the largest permitted length.
+    for length, expected in [(180, -1), (190, 0), (200, 1)]:
+        assert p.get_ineq_cons([length, 30, 16, 10, 16, 0.7])[2] == expected
 
 
 def test_SpeedReducerProblem():

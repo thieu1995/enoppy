@@ -4,15 +4,20 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-# Paper: IHAOAVOA: An improved hybrid aquila optimizer and African vultures optimization algorithm for global optimization problems
+"""Structural designs from Xiao et al. (2022), sections 5.1–5.5.
+
+See https://doi.org/10.3934/mbe.2022512 for the equations and design
+tables. The last case reports a positive load capacity for maximization.
+"""
 
 import numpy as np
 from enoppy.engineer import Engineer
 
 
 class TensionCompressionSpringProblem(Engineer):
-    """
-    x = [x1, x2, x3] = [d, D, N]
+    """Section 5.1. Minimize weight for wire diameter, coil diameter and active coils.
+
+    The coil count is continuous. The stress ratio is limited to one.
     """
 
     name = "Tension/compression spring design problem"
@@ -38,8 +43,10 @@ class TensionCompressionSpringProblem(Engineer):
 
 
 class WeldedBeamProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4] = [h, l, t, b]
+    """Section 5.2. Minimize fabrication cost subject to seven limits.
+
+    Supply weld thickness, weld length, beam height and beam thickness.
+    Use the PDO class for the separate beam stress and deflection model.
     """
 
     name = "Welded beam design problem"
@@ -65,6 +72,8 @@ class WeldedBeamProblem(Engineer):
 
     def get_ineq_cons(self, x):
         Pc = 4.013 * self.E * np.sqrt(x[2]**2 * x[3]**6 / 36) / self.L**2 * (1 - x[2] * np.sqrt(self.E / (4 * self.G)) / (2 * self.L))
+        # Page 11004 explicitly includes E in both denominators. These
+        # benchmark equations differ from the PDO stress and deflection.
         theta_z = 6 * self.P * self.L**3 / (self.E * x[2]**2 * x[3])
         xichma_z = 6 * self.P * self.L / (self.E * x[2]**2 * x[3])
         jj = 2 * np.sqrt(2) * x[0] * x[1] * (x[1]**2 / 4 + ((x[0] + x[2]) / 2)**2)
@@ -85,8 +94,9 @@ class WeldedBeamProblem(Engineer):
 
 
 class CantileverBeamProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4, x5]
+    """Section 5.3. Minimize the weight of five successive beam sections.
+
+    This variant uses 0.6224 in the cost and 27 for the second constraint term.
     """
 
     name = "Cantilever beam design problem"
@@ -112,7 +122,8 @@ class SpeedReducerProblem(Engineer):
     """
     x = [x1, x2, x3, x4, x5, x6, x7]
 
-    Ref: https://www.hindawi.com/journals/mpe/2013/419043/
+    Section 5.4 allows fractional tooth counts and sets the second shaft's
+    minimum length to 7.8. See also https://doi.org/10.1155/2013/419043.
     """
 
     name = "Speed reducer design problem"
@@ -146,8 +157,11 @@ class SpeedReducerProblem(Engineer):
 
 
 class RollingElementBearingProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10] = [Dm, Db, Z, fi, f0, Kdmin, Kdmax, theta, e, C]
+    """Section 5.5. Maximize dynamic capacity subject to nine design limits.
+
+    Supply pitch and ball diameters, ball count, inner and outer curvature,
+    two diameter ratios, clearance, offset and width factor. For a minimizer
+    negate the raw capacity before adding any positive penalty.
     """
 
     name = "Rolling element bearing design problem"

@@ -21,9 +21,17 @@ The tests in `tests/paper_based` cover these decisions.
   coil diameter. The first two truss stresses share a denominator.
   The first [bulkhead constraint](https://doi.org/10.3390/biomimetics8030305)
   uses depth in its leading product.
+- The final tubular column residual now reads `t / 0.8 - 1` for thickness
+  `t`. The previous divisor of 8 contradicted the declared upper bound.
+  The residual is zero at 0.8, as in the
+  [tubular column equations](https://www.nature.com/articles/s41598-025-90000-8).
 
 ## IHAOAVOA (items 7–9 and [issue #4](https://github.com/thieu1995/enoppy/issues/4))
 
+- Section 5.2 of [Xiao et al.](https://doi.org/10.3934/mbe.2022512)
+  includes the elastic modulus in both stress and deflection denominators.
+  This convention differs from the PDO beam. The rounded design in
+  Table 14 gives a cost of 1.724853 with all seven limits satisfied.
 - Section 5.1 prints a strictly positive stress ratio for every spring
   with a coil diameter larger than its wire diameter. To allow feasible
   springs, the second residual subtracts the unit stress limit, as in
@@ -39,6 +47,14 @@ The tests in `tests/paper_based` cover these decisions.
 
 ## MOEOSMA (items 10–12)
 
+- The bulk carrier uses the voyage, capital cost and draft equations from
+  [Augusto et al., Appendix A](https://doi.org/10.1590/S0101-74382012005000014).
+  Sea days are `5000 / (24 * speed_in_knots)`. The annual capital multiplier
+  is `0.2 * 1.3`. The third inequality is `length / draft - 19 <= 0`.
+  The previous speed multiplication could produce negative cargo and
+  transport costs even at feasible points. The separate RCM17 benchmark
+  preserves the published CEC evaluator, as explained in the
+  [FSM-CMO guide](docs/source/pages/fsm_cmo.rst).
 - The [spring problem](https://doi.org/10.1007/s00158-023-03568-y) uses the
   coil-to-wire diameter ratio in both stress calculations.
 - Hydrostatic bearing pressure includes the logarithmic radius ratio and

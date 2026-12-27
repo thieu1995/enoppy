@@ -1,4 +1,7 @@
-"""Engineering data checks for the CEC 2011 F11 dispatch systems."""
+"""Engineering data checks for the CEC 2011 F11 dispatch systems.
+
+Reference https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
+"""
 
 import numpy as np
 import pytest
@@ -19,6 +22,8 @@ def test_static_dispatch_data(units, demand, minimum_cost, loss, midpoint_cost, 
     assert (p.ub > p.lb).all()
     assert p.transmission_loss(p.lb) == pytest.approx(loss)
     assert p.get_eq_cons(p.lb)[0] == pytest.approx(demand + loss - p.lb.sum())
+    # The 13- and 40-unit tables only specify the power balance.
+    assert p.get_ineq_cons(p.lb).shape == (constraints - 1,)
     # At minimum generation the valve ripple vanishes on every unit.
     assert p.get_objs(p.lb)[0] == pytest.approx(minimum_cost, rel=1e-10)
     assert p.get_objs((p.lb + p.ub) / 2)[0] == pytest.approx(midpoint_cost, rel=1e-10)

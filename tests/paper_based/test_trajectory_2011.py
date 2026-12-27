@@ -52,6 +52,16 @@ def test_trajectory_search_box(cls):
         assert 0 < p.evaluate(x)[0] < np.inf
 
 
+def test_radial_launch_has_no_orbital_plane(monkeypatch):
+    # A collinear state cannot define the launch frame. The diagnostic
+    # method explains the failure and the optimizer gets a rejected design.
+    monkeypatch.setattr(orbit, "_planet_state", lambda planet, epoch: (np.array([1.5e8, 0, 0]), np.array([30., 0, 0])))
+    p = orbit.Cassini2Problem()
+    with pytest.raises(ValueError, match="Undefined direction"):
+        p.delta_v(p.lb)
+    assert np.isposinf(p.evaluate(p.lb)[0])
+
+
 def test_messenger_legs_against_numerical_integration(monkeypatch):
     # This ESA row is labelled 1.983 km/s. Independently integrate the
     # coasts and check that all six Lambert arcs reach the intended planet.

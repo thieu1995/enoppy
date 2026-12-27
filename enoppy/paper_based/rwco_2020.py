@@ -4,7 +4,11 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-# Paper: A Test-suite of Non-Convex Constrained Optimization Problems from the Real-World and Some Baseline Results
+"""Constrained engineering problems from Kumar et al. (2020).
+
+The p1 through p24 aliases follow https://doi.org/10.1016/j.swevo.2020.100693.
+See the CEC guide for the competition numbers and alternate encodings.
+"""
 
 import numpy as np
 from scipy.optimize import fminbound

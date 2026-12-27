@@ -1,4 +1,9 @@
-"""Regression values and individual balance equations on the CEC networks."""
+"""Regression values and individual balance equations on the CEC networks.
+
+The networks use FunctionPS tables and CEC2021_func.m, distributed at
+https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation and
+https://github.com/P-N-Suganthan/2021-RW-MOP.
+"""
 
 import numpy as np
 import pytest

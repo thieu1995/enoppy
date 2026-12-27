@@ -1,3 +1,5 @@
+"""RWCO case numbering and numerical checks. See https://doi.org/10.1016/j.swevo.2020.100693."""
+
 import numpy as np
 
 from enoppy.paper_based import rwco_2020 as rwco
@@ -92,3 +94,5 @@ def test_gripper_force_range_and_opening_limits():
     np.testing.assert_allclose(p.get_objs([120, 90, 120, 0, 20, 180, 2.9]), [11.50597173])
     assert p.get_objs(p.lb)[0] == 1e4
     assert p.get_cons(p.lb)[4] > 0
+    # The two shortest links cannot span the fully open gripper.
+    assert p._force(p.lb, 0) == p.invalid_geometry

@@ -3,6 +3,8 @@
 Power is measured in MW. The classes expose costs and residuals separately
 so solvers can use their own constraint handling. See the dispatch guide for
 the ramp ordering, loss precision and differences from the reference scores.
+
+Generator and reservoir data https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
 """
 
 import numpy as np

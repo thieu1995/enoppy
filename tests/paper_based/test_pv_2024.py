@@ -1,4 +1,8 @@
-"""Cross-check the vectorized fit against separate scalar circuit solves."""
+"""Cross-check the vectorized fit against separate scalar circuit solves.
+
+Data https://doi.org/10.3389/fenrg.2022.1028816.s001
+Model https://doi.org/10.1016/j.eswa.2024.124777
+"""
 
 from math import expm1
 
@@ -67,6 +71,16 @@ def test_series_and_shunt_limits(model):
     x[1 + p.n_diodes] = 1e-10
     assert np.isfinite(p.evaluate(x)).all()
     assert np.isfinite(p.evaluate(p.ub)).all()
+
+
+def test_failed_current_fit_rejects_the_whole_curve():
+    # If even one voltage has no solution, do not report the last Newton
+    # iterate as a fit or silently exclude the point from the RMS error.
+    p = pv.SDM()
+    p.voltage[0] = np.nan
+    x = (p.lb + p.ub) / 2
+    assert np.isposinf(p.evaluate(x)[0])
+    assert np.isfinite(pv.SDM().evaluate(x)[0])
 
 
 def test_unknown_device_or_metric():

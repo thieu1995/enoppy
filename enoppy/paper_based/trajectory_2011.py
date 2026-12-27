@@ -4,6 +4,8 @@ Models follow ESA's GTOP Messenger Full and Cassini 2 problems and the
 planetary constants in the competition archive. All states are heliocentric
 in km and km/s. The propagator uses universal variables and the zero-revolution
 Lambert solution follows Izzo (https://arxiv.org/abs/1403.2705).
+
+Reference missions and input bounds https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
 """
 
 from abc import abstractmethod

@@ -1,4 +1,7 @@
-"""Numerical checks for CEC engineering design and inverter benchmarks."""
+"""Numerical checks for CEC engineering design and inverter benchmarks.
+
+Reference https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
+"""
 
 import numpy as np
 import pytest

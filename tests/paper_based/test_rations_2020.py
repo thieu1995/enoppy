@@ -1,4 +1,7 @@
-"""Check CEC diets against ingredient rows, feasible mixes and published costs."""
+"""Check CEC diets against ingredient rows, feasible mixes and published costs.
+
+See CEC 2020, section 2.6 and Table 3, https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation.
+"""
 
 import numpy as np
 import pytest

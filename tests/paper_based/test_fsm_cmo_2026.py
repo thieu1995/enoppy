@@ -1,4 +1,7 @@
-"""Numerical cases for Table 19, checked against CEC2021_func.m on decoded inputs."""
+"""Numerical cases for Table 19, checked against CEC2021_func.m on decoded inputs.
+
+Reference https://doi.org/10.1016/j.swevo.2025.102222
+"""
 
 import numpy as np
 import pytest

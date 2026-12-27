@@ -3,6 +3,9 @@
 Tables are packaged in enoppy.paper_based.data. The two suites use different
 networks and different residuals. Currents and complex powers are in per unit.
 See the CEC guide for the ordering of each design and objective vector.
+
+CEC 2020 network tables https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
+CEC 2021 embedded networks https://github.com/P-N-Suganthan/2021-RW-MOP
 """
 
 from abc import abstractmethod

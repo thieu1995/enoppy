@@ -26,6 +26,12 @@ def test_problem_contract(problem_class):
     assert np.all(p.lb < p.ub)
     assert p.n_eq_cons >= 0 and p.n_ineq_cons >= 0
     assert p.n_cons == p.n_eq_cons + p.n_ineq_cons
+    # An optimizer can obtain the encoded search space from get_paras().
+    parameters = p.get_paras()
+    assert parameters["n_dims"] == p.n_dims
+    np.testing.assert_array_equal(parameters["bounds"], np.column_stack((p.lb, p.ub)))
+    for key, value in p.paras.items():
+        assert parameters[key] == value
     sample = p.create_solution()
     assert sample.shape == (p.n_dims,)
     assert np.all((p.lb <= sample) & (sample <= p.ub))

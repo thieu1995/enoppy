@@ -1,4 +1,7 @@
-"""Physical invariants and objective values on small CEC 2011 designs."""
+"""Physical invariants and objective values on small CEC 2011 designs.
+
+Reference https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
+"""
 
 import numpy as np
 import pytest
@@ -75,6 +78,13 @@ def test_parallel_lines_and_dc_flow():
     assert limits[6] == pytest.approx(4.45)
     np.testing.assert_allclose(limits[7:14], limits[0])
     assert limits[14] == 4
+
+
+def test_antenna_without_a_radiation_pattern():
+    # At zero excitation there are no lobes to compare. Exercise the
+    # raw objective in this limiting case outside the search box.
+    p = rw.CircularAntennaProblem()
+    assert np.isposinf(p.get_objs(np.zeros(12))[0])
 
 
 def test_antenna_conjugate_pairs():

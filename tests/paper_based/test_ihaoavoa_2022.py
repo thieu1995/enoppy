@@ -1,6 +1,19 @@
+"""IHAOAVOA designs from sections 5.1–5.5. See https://doi.org/10.3934/mbe.2022512."""
+
 import numpy as np
 
 from enoppy.paper_based import ihaoavoa_2022
+
+
+def test_welded_beam_table_14():
+    # Xiao et al. (2022), section 5.2, https://doi.org/10.3934/mbe.2022512
+    # Use the rounded IHAOAVOA vector, so its cost is only approximate.
+    p = ihaoavoa_2022.WBP()
+    x = [0.20573, 3.4705, 9.0366, 0.20573]
+    assert np.all(p.get_cons(x) <= 0)
+    np.testing.assert_allclose(p.evaluate(x), [1.7249], atol=0.0001)
+    stress = 6 * 6000 * 14 / (30e6 * x[2]**2 * x[3])
+    np.testing.assert_allclose(p.get_cons(x)[1:3], [stress - 30000, 14**2 * stress - 0.25])
 
 
 def test_positive_diameter_spring_can_be_feasible():

@@ -4,7 +4,11 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-# Paper: Multi‑objective equilibrium optimizer slime mould algorithm and its application in solving engineering problems
+"""Eight multi-objective designs studied by Luo et al. (2023).
+
+See https://doi.org/10.1007/s00158-023-03568-y for the experiments.
+The benchmark corrections log records differences from other formulations.
+"""
 
 import numpy as np
 from enoppy.engineer import Engineer
@@ -12,8 +16,10 @@ from enoppy.utils.encoder import LabelEncoder
 
 
 class SpeedReducerProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4, x5, x6, x7] = [b, m, z, l1, l2, d1, d2]
+    """Minimize reducer weight and first-shaft stress.
+
+    The vector gives width, module, tooth count, two shaft lengths and
+    two shaft diameters. Only the tooth count is truncated.
     """
 
     name = "Speed Reducer Design Problem"
@@ -49,8 +55,11 @@ class SpeedReducerProblem(Engineer):
 
 
 class SpringProblem(Engineer):
-    """
-    x = [x1, x2, x3] = [d, D, N]
+    """Minimize wire volume and stress using a discrete diameter catalogue.
+
+    A candidate contains a zero-based wire index, mean coil diameter
+    and coil count. Decoding replaces the index with a physical diameter
+    from the sorted catalogue and truncates the number of coils.
     """
 
     name = "Spring Design Problem"
@@ -95,8 +104,11 @@ class SpringProblem(Engineer):
 
 
 class HydrostaticThrustBearingProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4] = [R, R0, mu, Q]
+    """Minimize power loss and flow ratio for a hydrostatic bearing.
+
+    Use outer radius, recess radius, viscosity and feed flow in this order.
+    Equal radii give a singular film. See the comparison with RC25 and RCM20
+    in the engineering guide.
     """
 
     name = "Hydrostatic thrust bearing design problem"
@@ -146,10 +158,10 @@ class HydrostaticThrustBearingProblem(Engineer):
 
 
 class VibratingPlatformProblem(Engineer):
-    """
-    x = [d1, d2, d3, b, L] = [x0, x1, x2, x3, x4]
+    """Minimize negative fundamental frequency and material cost.
 
-    Original Ref: On improving multiobjective genetic algorithms for design optimization
+    The three layer boundaries precede the width and length. Stiffness
+    and mass must both be positive for the frequency to be defined.
     """
 
     name = "Vibrating platform design problem"
@@ -193,10 +205,10 @@ class VibratingPlatformProblem(Engineer):
 
 
 class CarSideImpactProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4, x5, x6, x7]
+    """Minimize mass, impact force and mean side intrusion velocity.
 
-    Original Ref:
+    Seven thicknesses determine ten limits. The last three check the
+    impact force and the two velocities used in the objective vector.
     """
 
     name = "Car side impact design problem"
@@ -235,10 +247,10 @@ class CarSideImpactProblem(Engineer):
 
 
 class WaterResourceManagementProblem(Engineer):
-    """
-    x =  [x1, x2, x3]
+    """Minimize five water resource costs subject to seven limits.
 
-    Original Ref:
+    The third objective uses 30570 in this variant. Use RCM11 for the
+    different coefficients in the CEC 2021 competition.
     """
 
     name = "Water resource management problem"
@@ -272,10 +284,12 @@ class WaterResourceManagementProblem(Engineer):
 
 
 class BulkCarriersProblem(Engineer):
-    """
-    x = [L, B, D, T, Vk, CB] = [x1, x2, x3, x4, x5, x6]
+    """Minimize transport cost per tonne, lightship mass and negative annual cargo.
 
-    Original Ref:
+    The candidate gives length, beam, depth and draft in metres, speed
+    in knots and block coefficient. Voyage accounting and the draft ratio
+    follow Augusto et al., Appendix A, https://doi.org/10.1590/S0101-74382012005000014.
+    For the separate CEC 2021 scoring conventions see RCM17.
     """
 
     name = "Bulk carriers design problem"
@@ -288,10 +302,10 @@ class BulkCarriersProblem(Engineer):
         self._bounds = [(150, 274.32), (20, 32.31), (13, 25), (10, 11.71), (14., 18.), (0.63, 0.75)]
         self.check_penalty_func(f_penalty)
 
-    def get_objs(self, x):
+    @staticmethod
+    def _ship(x):
+        """Return the common load and power terms for cost and feasibility."""
         L, B, D, T, Vk, CB = x
-        # Calculate intermediate variables
-        Sd = 5000 * Vk / 24
         Ws = 0.034 * L ** 1.7 * B ** 0.7 * D ** 0.4 * CB ** 0.5
         Wo = L ** 0.8 * B ** 0.6 * D ** 0.3 * CB ** 0.1
         a = 4456.51 - 8105.61 * CB + 4977.06 * CB ** 2
@@ -301,33 +315,31 @@ class BulkCarriersProblem(Engineer):
         Wm = 0.17 * P ** 0.9
         Wls = Ws + Wo + Wm
         Dwt = 1.025 * L * B * T * CB - Wls
+        return Ws, Wo, P, Wls, Dwt, Fn
+
+    def get_objs(self, x):
+        Ws, Wo, P, Wls, Dwt, _ = self._ship(x)
+        # A knot is one nautical mile per hour on the 5000-mile round trip.
+        Sd = 5000 / (24 * x[4])
         Dc = 0.19 * 24 * P / 1000 + 0.2
         Dcwt = Dwt - Dc * (Sd + 5) - 2 * Dwt ** 0.5
         Rtpa = 350 / (Sd + 2 * Dcwt / 8000 + 2 * 0.5)
         Ca = Dcwt * Rtpa
         Cv = Rtpa * (105 * Dc * Sd + 6.3 * Dwt ** 0.8)
         Cr = 40000 * Dwt ** 0.3
-        Cc = 2.6 * (2000 * Ws ** 0.85 + 3500 * Wo + 2400 * P ** 0.8)
-        # Calculate objective functions
+        # Annual capital cost is 20 percent of the ship cost.
+        Cc = 0.2 * 1.3 * (2000 * Ws ** 0.85 + 3500 * Wo + 2400 * P ** 0.8)
         f1 = (Cc + Cr + Cv) / Ca
         f2 = Wls
         f3 = -Ca
         return np.array([f1, f2, f3])
 
     def get_ineq_cons(self, x):
-        L, B, D, T, Vk, CB = x
-        Ws = 0.034 * L ** 1.7 * B ** 0.7 * D ** 0.4 * CB ** 0.5
-        Wo = L ** 0.8 * B ** 0.6 * D ** 0.3 * CB ** 0.1
-        a = 4456.51 - 8105.61 * CB + 4977.06 * CB ** 2
-        b = -6960.32 + 12817 * CB - 10847.2 * CB ** 2
-        Fn = 0.5144 * Vk / (9.8065 * L) ** 0.5
-        P = (1.025 * L * B * T * CB) ** (2. / 3) * Vk ** 3 / (a + b * Fn)
-        Wm = 0.17 * P ** 0.9
-        Wls = Ws + Wo + Wm
-        Dwt = 1.025 * L * B * T * CB - Wls
+        L, B, D, T, _, CB = x
+        *_, Dwt, Fn = self._ship(x)
         g1 = -L / B + 6
         g2 = L / D - 15
-        g3 = -L / T - 19
+        g3 = L / T - 19
         g4 = T - 0.45 * Dwt ** 0.31
         g5 = T - 0.7 * D - 0.7
         g6 = Fn - 0.32
@@ -338,10 +350,10 @@ class BulkCarriersProblem(Engineer):
 
 
 class MultiProductBatchPlantProblem(Engineer):
-    """
-    x = [N1, N2, N3, V1, V2, V3, TL1, TL2, B1, B2] = [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10]
+    """Minimize capital cost, operating cost and production time.
 
-    Original Ref:
+    Specify three equipment counts, three stage volumes, two cycle times
+    and two batch sizes. The ten constraints use the RC14 joint capacities.
     """
 
     name = "Multi-product batch plant problem"

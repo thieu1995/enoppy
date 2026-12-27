@@ -1,6 +1,21 @@
+"""PDO engineering limits. See https://doi.org/10.1007/s00521-022-07530-9."""
+
 import numpy as np
 
 from enoppy.paper_based import pdo_2022 as pdo
+
+
+def test_tubular_geometry_uses_declared_thickness_limit():
+    # The four geometric constraints must be tight at their respective bounds.
+    p = pdo.TCD()
+    np.testing.assert_array_equal(p.get_cons(p.lb)[[2, 4]], [0, 0])
+    np.testing.assert_array_equal(p.get_cons(p.ub)[[3, 5]], [0, 0])
+    np.testing.assert_allclose(p.get_cons([5, 0.4])[-1], -0.5)
+
+
+def test_reinforced_concrete_beam_imports_are_compatible():
+    assert pdo.ReinforcedConcreteBeamProblem is pdo.RCB is pdo.ReinforcedConcreateBeamProblem
+    np.testing.assert_allclose(pdo.RCB().amend_position([1.7, 32.9, 8.5]), [6.16, 32, 8.5])
 
 
 def test_pressure_vessel_thickness_and_minimum_capacity():

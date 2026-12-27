@@ -2,6 +2,8 @@
 
 The CEC report and executable differ on some cases. See the engineering
 guide for the numerical conventions and the objective directions used here.
+
+Report and evaluator https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems
 """
 
 import numpy as np

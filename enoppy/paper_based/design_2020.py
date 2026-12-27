@@ -2,6 +2,8 @@
 
 The case numbers follow Kumar et al., Problem Definitions and Evaluation
 Criteria for the CEC 2020 Competition on Real-World Constrained Optimization.
+
+Report and input data https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation
 """
 
 from functools import partial

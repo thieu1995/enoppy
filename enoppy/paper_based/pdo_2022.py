@@ -4,7 +4,11 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
-# Paper: Prairie Dog Optimization Algorithm (PDO-2022)
+"""Single-objective engineering cases from Ezugwu et al. (2022).
+
+See https://doi.org/10.1007/s00521-022-07530-9 and the corrections log
+for the equations used in this implementation.
+"""
 
 import numpy as np
 from enoppy.engineer import Engineer
@@ -12,14 +16,12 @@ from enoppy.utils.encoder import LabelEncoder
 
 
 class WeldedBeamProblem(Engineer):
-    """
-    x = [x1, x2, x3, x4]
+    """Minimize fabrication cost with seven limits on a welded beam.
 
-    WBD is subjected to 4 design constraints: shear, beam blending stress, bar buckling load beam, and deflection
-    variables: h=x1, l=x2, t=x3, b=x4
-    l: length, h: height, t: thickness, b: weld thickness of the bar
-
-    https://sci-hub.se/10.1016/s0166-3615(99)00046-9
+    The vector gives weld thickness, weld length, beam height and beam
+    thickness. The limits cover shear, bending, geometry, cost, minimum
+    weld thickness, deflection and buckling, in that order.
+    See https://doi.org/10.1016/S0166-3615(99)00046-9.
     """
 
     name = "Welded Beam Design Problem"
@@ -70,7 +72,7 @@ class PressureVesselProblem(Engineer):
     Variables: the inner radius (R=x3), the thickness of the head (Th=x2),
         the length of the cylindrical section of the vessel (L=x4), and the thickness of the shell (Ts=x1)
 
-    https://sci-hub.se/10.1115/1.2912596
+    https://doi.org/10.1115/1.2912596
     """
 
     name = "Pressure Vessel Design Problem"
@@ -97,13 +99,10 @@ class PressureVesselProblem(Engineer):
 
 
 class CompressionSpringProblem(Engineer):
-    """
-    x = [x1, x2, x3]
+    """Minimize spring weight over wire diameter, coil diameter and active coils.
 
-    CSD aims to minimize the weight of a tension/compression spring given the values of 3 parameters:
-        the wire diameter (d=x1), number of active coils (P=x3), and mean coil diameter (D=x2).
-
-    https://sci-hub.se/10.1016/s0166-3615(99)00046-9
+    All three variables are continuous in this formulation.
+    See https://doi.org/10.1016/S0166-3615(99)00046-9.
     """
 
     name = "Compression Spring Design Problem"
@@ -308,7 +307,8 @@ class TubularColumnProblem(Engineer):
         g3 = 2. / x[0] - 1
         g4 = x[0] / 14 - 1
         g5 = 0.2 / x[1] - 1
-        g6 = x[1] / 8 - 1
+        # The four geometric residuals repeat the diameter and thickness bounds.
+        g6 = x[1] / self._bounds[1][1] - 1
         return np.array([g1, g2, g3, g4, g5, g6])
 
 
@@ -380,11 +380,13 @@ class CorrugatedBulkheadProblem(Engineer):
 
 
 class ReinforcedConcreateBeamProblem(Engineer):
-    """
-    [x1, x2, x3]
+    """Minimize reinforced concrete beam cost with two geometric limits.
+
+    The first variable indexes the steel area catalogue from zero. The
+    second is truncated to an integer. The third is continuous.
     """
 
-    name = "Reinforced Concreate Beam Design Problem"
+    name = "Reinforced Concrete Beam Design Problem"
     _integer_indices = (1,)
 
     def __init__(self, f_penalty=None):
@@ -424,4 +426,5 @@ IBD = IBeamProblem
 TCD = TubularColumnProblem
 PLD = PistonLeverProblem
 CBHD = CorrugatedBulkheadProblem
-RCB = ReinforcedConcreateBeamProblem
+# Preserve the original public spelling for existing imports.
+RCB = ReinforcedConcreteBeamProblem = ReinforcedConcreateBeamProblem

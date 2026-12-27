@@ -1,4 +1,7 @@
-"""Cross-checks for the expanded CEC 2021 selection."""
+"""Cross-checks for the expanded CEC 2021 selection.
+
+Reference https://doi.org/10.1016/j.swevo.2021.100961
+"""
 
 import numpy as np
 import pytest

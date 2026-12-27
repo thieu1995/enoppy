@@ -3,6 +3,9 @@
 See Kumar et al., A benchmark-suite of real-world constrained multi-objective
 optimization problems and some baseline results (2021). The fourteen cases
 already available in fsm_cmo_2026 retain their original implementations.
+
+Study https://doi.org/10.1016/j.swevo.2021.100961
+Reference software https://github.com/P-N-Suganthan/2021-RW-MOP
 """
 
 from functools import partial
