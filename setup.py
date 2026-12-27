@@ -43,6 +43,7 @@ setup(
     },
     packages=find_packages(exclude=['tests*', 'examples*']),
     include_package_data=True,
+    package_data={"enoppy.paper_based.data": ["*.csv"]},
     license="GPL-3.0-only",
     classifiers=[
         "Development Status :: 5 - Production/Stable",

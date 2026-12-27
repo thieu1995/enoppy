@@ -119,7 +119,11 @@ class DynamicDispatchProblem(_FixedProblem):
 
 
 class HydrothermalProblem(_FixedProblem):
-    """F11.8–9. Daily scheduling of four reservoirs and a balancing thermal plant."""
+    """F11.8–10. Daily scheduling of four reservoirs and a balancing thermal plant.
+
+    Set prohibited_zones for case 2. Setting valve_points enables both
+    prohibited discharges and the thermal valve ripple for case 3.
+    """
 
     name = "Hydrothermal scheduling"
     differentiable = False
@@ -136,11 +140,12 @@ class HydrothermalProblem(_FixedProblem):
     _production = np.array([[-0.0042, -0.42, 0.030, 0.90, 10, -50], [-0.0040, -0.30, 0.015, 1.14, 9.5, -70],
                             [-0.0016, -0.30, 0.014, 0.55, 5.5, -40], [-0.0030, -0.31, 0.027, 1.44, 14, -90]])
 
-    def __init__(self, prohibited_zones=False, f_penalty=None):
-        self._inequalities = 24 * (18 if prohibited_zones else 14)
-        self.prohibited_zones = prohibited_zones
+    def __init__(self, prohibited_zones=False, f_penalty=None, *, valve_points=False):
+        self.valve_points = valve_points
+        self.prohibited_zones = prohibited_zones or valve_points
+        self._inequalities = 24 * (18 if self.prohibited_zones else 14)
         super().__init__(f_penalty)
-        self.paras["prohibited_zones"] = prohibited_zones
+        self.paras.update(prohibited_zones=self.prohibited_zones, valve_points=valve_points)
 
     def storage(self, x):
         """Return end-of-hour volumes after delayed upstream releases, with zero spillage."""
@@ -159,7 +164,10 @@ class HydrothermalProblem(_FixedProblem):
 
     def get_objs(self, x):
         _, thermal = self._generation(self.storage(x), x.reshape(24, 4))
-        return np.array([np.sum(5000 + 19.2 * thermal + 0.002 * thermal**2)])
+        cost = 5000 + 19.2 * thermal + 0.002 * thermal**2
+        if self.valve_points:
+            cost += abs(700 * np.sin(0.085 * (500 - thermal)))
+        return np.array([cost.sum()])
 
     def get_eq_cons(self, x):
         return self.storage(x)[-1] - [120, 70, 170, 140]

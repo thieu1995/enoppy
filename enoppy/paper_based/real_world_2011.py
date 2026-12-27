@@ -10,6 +10,7 @@ from scipy.linalg import expm
 from scipy.spatial.distance import pdist, squareform
 
 from enoppy.paper_based._base import _FixedProblem
+from enoppy.paper_based.data import _table
 
 
 class FMSoundProblem(_FixedProblem):
@@ -200,6 +201,71 @@ class TransmissionExpansionProblem(_FixedProblem):
         angles = np.linalg.solve(incidence.T @ flow_matrix, self._injections[1:])
         overload = abs(flow_matrix @ angles) - lines[:, 3]
         return np.r_[overload, np.bincount(selected, minlength=15) - 3]
+
+
+class TransmissionPricingProblem(_FixedProblem):
+    """F9. Minimize tariff errors for six generators and 21 loads on IEEE 30 buses.
+
+    The 126 variables give transfers in per unit on a 100 MW base, with one
+    consecutive block of 21 load shares per generator. Fixed bilateral trades
+    are already included in the bounds, flows and energy balances.
+    """
+
+    name = "Electricity transmission pricing"
+    _equalities = 27
+    _generator_tariffs = np.array([32.7290, 32.1122, 30.3532, 33.6474, 64.1156, 66.8729])
+    _load_tariffs = np.array([7.5449, 10.7964, 10.9944, 11.0402, 11.7990, 15.3803, 42.6800, 41.4551, 73.1939, 57.0430, 45.5920,
+                              43.6553, 61.8002, 59.6409, 57.0279, 51.0749, 67.1070, 60.6623, 198.6744, 178.9956, 199.9483])
+
+    def __init__(self, f_penalty=None):
+        supply, demand = _table("pricing_buses").T / 100
+        generators = np.flatnonzero(supply)
+        loads = np.flatnonzero(demand)
+        trades = np.zeros((6, 21))
+        trades[0, 3:6] = [5, 10, 5]
+        trades[1, 2] = 5
+        trades[2:4, 20] = 2.5
+        trades[3, 15] = 15
+        trades[4, 11] = trades[5, 7] = 2.5
+        trades /= 100
+        self._supply = supply[generators] - trades.sum(axis=1)
+        self._demand = demand[loads] - trades.sum(axis=0)
+        maximum = np.minimum(supply[generators, None], demand[loads]) - trades
+        self._limits = np.column_stack((np.zeros(maximum.size), maximum.ravel()))
+        super().__init__(f_penalty)
+
+        # Bus 1 fixes the reference angle. The reduced DC system gives all
+        # branch responses to unit bus injections in one linear solve.
+        start, end, reactance = _table("pricing_lines").T
+        basis = np.eye(len(supply))[:, 1:]
+        incidence = basis[start.astype(int) - 1] - basis[end.astype(int) - 1]
+        flow = incidence / reactance[:, None]
+        response = flow @ np.linalg.solve(incidence.T @ flow, basis.T)
+        factors = response[:, generators, None] - response[:, None, loads]
+        self._usage = abs(factors.reshape(len(start), -1))
+        # A transfer entirely on one side of a radial branch has zero
+        # sensitivity there, up to round-off in the reduced system.
+        self._usage[self._usage < 1e-13] = 0
+        self._committed = self._usage @ trades.ravel()
+        self._fixed_cost = 100 * reactance / reactance.sum()
+
+    def tariffs(self, x):
+        """Return generator and load rates after allocating line costs by absolute usage."""
+        x = np.asarray(x, dtype=float)
+        line_flows = self._usage @ abs(x) + self._committed
+        # Unused lines allocate no cost to the candidate transfers.
+        rates = np.divide(self._fixed_cost, line_flows, out=np.zeros_like(line_flows), where=line_flows > 0)
+        cost = (x * (rates @ self._usage)).reshape(6, 21)
+        return cost.sum(axis=1) / self._supply, cost.sum(axis=0) / self._demand
+
+    def get_objs(self, x):
+        generators, loads = self.tariffs(x)
+        error = np.r_[generators - self._generator_tariffs, loads - self._load_tariffs]
+        return np.array([error @ error])
+
+    def get_eq_cons(self, x):
+        transfers = x.reshape(6, 21)
+        return np.r_[transfers.sum(axis=1) - self._supply, transfers.sum(axis=0) - self._demand]
 
 
 class CircularAntennaProblem(_FixedProblem):

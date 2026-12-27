@@ -11,7 +11,56 @@ from scipy.linalg import eigvalsh
 from scipy.spatial.distance import pdist
 
 from enoppy.paper_based._base import _FixedProblem
-from enoppy.paper_based import ihaoavoa_2022
+from enoppy.paper_based import fsm_cmo_2026, ihaoavoa_2022, moeosma_2023, power_systems, rwco_2020
+from enoppy.paper_based.data import _table
+
+
+class NonsharpSeparationProblem(rwco_2020.PropaneIsobutaneNButaneNonsharpSeparationProblem):
+    """RC07. Separation with the tighter CEC flow bounds and balance order."""
+
+    def __init__(self, f_penalty=None):
+        super().__init__(f_penalty)
+        self._bounds[:20, 1] = 35
+        self._bounds[[1, 2, 4, 12, 13, 14], 1] = 90
+        self._bounds[3, 1] = 140
+        self._bounds[[23, 25, 27, 30], 0] = 0.849999
+
+    def get_eq_cons(self, x):
+        balances = super().get_eq_cons(x)
+        return np.r_[balances[:27], balances[30:], balances[27:30]]
+
+
+class TwoReactorProblem(fsm_cmo_2026.TwoReactorProblem):
+    """RC11. Seven-variable reactor selection with one cost objective."""
+
+    _objectives = 1
+    _volume_margin = 0
+    _limits = ((0, 20), (0, 20), (0, 10), (0, 10), (-0.51, 1.49), (-0.51, 1.49), (0, 40))
+
+    def get_objs(self, x):
+        return super().get_objs(x)[:1]
+
+
+class BatchPlantProblem(moeosma_2023.MultiProductBatchPlantProblem):
+    """RC14. Minimize capital cost subject to ten joint production constraints."""
+
+    _integer_indices = ()
+    _objectives = 1
+    differentiable = False
+
+    def __init__(self, f_penalty=None):
+        super().__init__(f_penalty)
+        self._n_objs = self._objectives
+        self._bounds[:3] = [(0.51, 3.49)] * 3
+        self.epsilon = 1e-4
+
+    def amend_position(self, x, lb=None, ub=None):
+        design = super().amend_position(x, lb, ub)
+        design[:3] = np.floor(design[:3] + 0.5)
+        return design
+
+    def get_objs(self, x):
+        return super().get_objs(x)[:self._objectives]
 
 
 class HydrostaticBearingProblem(_FixedProblem):
@@ -361,6 +410,102 @@ class InverterProblem(_FixedProblem):
         return 1e-6 - np.diff(x)
 
 
+class BeefRationProblem(_FixedProblem):
+    """RC51–54. Least-cost allocation of 59 ingredients for four beef cattle cases."""
+
+    name = "Beef cattle ration"
+    _limits = ((0, 10),) * 59
+    _equalities = 1
+    _inequalities = 14
+    # Dry matter target and paired limits in the CEC residual order.
+    _requirements = {
+        1: (6.9, [(1.09, 2.17), (4.87, 5.2), (0.043, 0.086), (0.023, 0.046), (0.295, 0.36), (0.3, 0.4712), (9.2, 11.5)]),
+        2: (9.8, [(1.28, 2.56), (7.30, 7.81), (0.005, 0.094), (0.031, 0.062), (0.2, 0.24), (0.3, 0.4), (9.8, 16.4)]),
+        3: (8.7, [(1.17, 2.34), (6.94, 7.43), (0.038, 0.076), (0.034, 0.068), (0.085, 0.111), (0.25, 0.4), (11.6, 14.5)]),
+        4: (5.6, [(0.56, 1.12), (3.23, 3.46), (0.018, 0.036), (0.0116, 0.04), (0.25, 0.9), (0.3, 0.4384), (7.47, 9.34)]),
+    }
+
+    def __init__(self, case=1, f_penalty=None):
+        if case not in self._requirements:
+            raise ValueError("case must be 1, 2, 3 or 4")
+        self._dry_matter, ranges = self._requirements[case]
+        self._lower, self._upper = np.array(ranges).T
+        self._ingredients = _table("beef").T
+        super().__init__(f_penalty)
+        self.paras["case"] = case
+
+    def get_objs(self, x):
+        return np.array([self._ingredients[0] @ x])
+
+    def get_eq_cons(self, x):
+        return np.array([self._ingredients[1] @ x - self._dry_matter])
+
+    def get_ineq_cons(self, x):
+        total = x.sum()
+        if total == 0:
+            return np.full(self.n_ineq_cons, np.inf)
+        moisture, energy, protein, calcium, phosphorus = self._ingredients[2:] @ x
+        values = np.array([protein, energy, calcium, phosphorus, x[:17].sum() / total, moisture / total, x[33:].sum()])
+        return np.column_stack((self._lower - values, values - self._upper)).ravel()
+
+
+class DairyRationProblem(_FixedProblem):
+    """RC55–57. Least-cost allocation of 64 ingredients with six nutrient balances."""
+
+    name = "Dairy cattle ration"
+    _limits = ((0, 10),) * 64
+    _equalities = 6
+    linear = True
+    convex = True
+    _requirements = {
+        1: (25.67, 0.0218, 0.062, 0.034, 0.021, 0.999),
+        2: (65.24, 0.066, 0.159, 0.103, 0.052, 2.644),
+        3: (30.05, 0.0259, 0.077, 0.096, 0.025, 1.214),
+    }
+
+    def __init__(self, case=1, f_penalty=None):
+        if case not in self._requirements:
+            raise ValueError("case must be 1, 2 or 3")
+        data = _table("dairy").T
+        self._prices = data[0]
+        self._balances = np.vstack((data[[11, 1, 2, 12, 13]], data[1:11].sum(axis=0)))
+        self._targets = self._requirements[case]
+        super().__init__(f_penalty)
+        self.paras["case"] = case
+
+    def get_objs(self, x):
+        return np.array([self._prices @ x])
+
+    def get_eq_cons(self, x):
+        return self._balances @ x - self._targets
+
+
+# The earlier paper uses a different order for cases 3–7. Keep the p aliases
+# in rwco_2020 unchanged for callers using that numbering and encoding.
+RC01 = rwco_2020.p1
+RC02 = rwco_2020.p2
+RC03 = rwco_2020.p6
+RC04 = rwco_2020.p7
+RC05 = rwco_2020.p3
+RC06 = rwco_2020.p4
+RC07 = NonsharpSeparationProblem
+RC08 = rwco_2020.p8
+RC09 = rwco_2020.p9
+RC10 = rwco_2020.p10
+RC11 = TwoReactorProblem
+RC12 = rwco_2020.p12
+RC13 = rwco_2020.p13
+RC14 = BatchPlantProblem
+RC15 = rwco_2020.p15
+RC16 = rwco_2020.p16
+RC17 = rwco_2020.p17
+RC18 = rwco_2020.p18
+RC19 = rwco_2020.p19
+RC20 = rwco_2020.p20
+RC21 = rwco_2020.p21
+RC22 = rwco_2020.p22
+RC23 = rwco_2020.p23
+RC24 = rwco_2020.p24
 RC25 = HydrostaticBearingProblem
 RC26 = FourStageGearboxProblem
 RC27 = TenBarFrequencyProblem
@@ -370,6 +515,16 @@ RC30 = CatalogueSpringProblem
 RC31 = GearRatioProblem
 RC32 = HimmelblauProcessProblem
 RC33 = TopologyProblem
+RC34 = power_systems.PhaseBalancingProblem
+RC35 = partial(power_systems.DistributionSizingProblem, case=35)
+RC36 = partial(power_systems.DistributionSizingProblem, case=36)
+RC37 = partial(power_systems.OptimalPowerFlowProblem, case=37)
+RC38 = partial(power_systems.OptimalPowerFlowProblem, case=38)
+RC39 = partial(power_systems.OptimalPowerFlowProblem, case=39)
+RC40 = partial(power_systems.MicrogridProblem, case=40)
+RC41 = partial(power_systems.MicrogridProblem, case=41)
+RC42 = partial(power_systems.MicrogridProblem, case=42)
+RC43 = partial(power_systems.MicrogridProblem, case=43)
 RC44 = WindFarmProblem
 RC45 = partial(InverterProblem, levels=3)
 RC46 = partial(InverterProblem, levels=5)
@@ -377,3 +532,10 @@ RC47 = partial(InverterProblem, levels=7)
 RC48 = partial(InverterProblem, levels=9)
 RC49 = partial(InverterProblem, levels=11)
 RC50 = partial(InverterProblem, levels=13)
+RC51 = partial(BeefRationProblem, case=1)
+RC52 = partial(BeefRationProblem, case=2)
+RC53 = partial(BeefRationProblem, case=3)
+RC54 = partial(BeefRationProblem, case=4)
+RC55 = partial(DairyRationProblem, case=1)
+RC56 = partial(DairyRationProblem, case=2)
+RC57 = partial(DairyRationProblem, case=3)

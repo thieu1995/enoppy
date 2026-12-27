@@ -1,4 +1,4 @@
-"""CEC 2021 constrained multiobjective engineering designs, RCM01 through RCM35.
+"""CEC 2021 constrained multiobjective engineering designs, RCM01 through RCM50.
 
 See Kumar et al., A benchmark-suite of real-world constrained multi-objective
 optimization problems and some baseline results (2021). The fourteen cases
@@ -9,7 +9,7 @@ from functools import partial
 
 import numpy as np
 
-from enoppy.paper_based import design_2020, fsm_cmo_2026, moeosma_2023, rwco_2020
+from enoppy.paper_based import design_2020, fsm_cmo_2026, power_systems, rwco_2020
 from enoppy.paper_based.fsm_cmo_2026 import _RWCMOP
 
 
@@ -147,21 +147,10 @@ class RoundCantileverProblem(_RWCMOP):
         return np.array([32 * x[1] / (np.pi * x[0]**3) - 3e5, self.get_objs(x)[1] - 0.005])
 
 
-class BatchPlantProblem(moeosma_2023.MultiProductBatchPlantProblem):
+class BatchPlantProblem(design_2020.BatchPlantProblem):
     """RCM19. Batch plant with the CEC half-unit bins for unit counts."""
 
-    _integer_indices = ()
-    differentiable = False
-
-    def __init__(self, f_penalty=None):
-        super().__init__(f_penalty)
-        self._bounds[:3] = [(0.51, 3.49)] * 3
-        self.epsilon = 1e-4
-
-    def amend_position(self, x, lb=None, ub=None):
-        design = super().amend_position(x, lb, ub)
-        design[:3] = np.floor(design[:3] + 0.5)
-        return design
+    _objectives = 3
 
 
 class ThrustBearingProblem(design_2020.HydrostaticBearingProblem):
@@ -329,3 +318,18 @@ RCM32 = partial(InverterProblem, levels=7)
 RCM33 = partial(InverterProblem, levels=9)
 RCM34 = partial(InverterProblem, levels=11)
 RCM35 = partial(InverterProblem, levels=13)
+RCM36 = partial(power_systems.PhasePlanningProblem, case=36)
+RCM37 = partial(power_systems.PhasePlanningProblem, case=37)
+RCM38 = partial(power_systems.PhasePlanningProblem, case=38)
+RCM39 = partial(power_systems.PhasePlanningProblem, case=39)
+RCM40 = partial(power_systems.MultiObjectivePowerFlowProblem, case=40)
+RCM41 = partial(power_systems.MultiObjectivePowerFlowProblem, case=41)
+RCM42 = partial(power_systems.MultiObjectivePowerFlowProblem, case=42)
+RCM43 = partial(power_systems.MultiObjectivePowerFlowProblem, case=43)
+RCM44 = partial(power_systems.MultiObjectivePowerFlowProblem, case=44)
+RCM45 = partial(power_systems.MultiObjectivePowerFlowProblem, case=45)
+RCM46 = partial(power_systems.MultiObjectivePowerFlowProblem, case=46)
+RCM47 = partial(power_systems.DroopPlanningProblem, case=47)
+RCM48 = partial(power_systems.DroopPlanningProblem, case=48)
+RCM49 = partial(power_systems.DroopPlanningProblem, case=49)
+RCM50 = power_systems.EnvironmentalDispatchProblem

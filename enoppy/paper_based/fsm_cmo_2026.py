@@ -330,6 +330,7 @@ class TwoReactorProblem(_RWCMOP):
     _equalities = 4
     _inequalities = 4
     _nearest = (4, 5)
+    _volume_margin = 1e-6
     differentiable = False
 
     def get_objs(self, x):
@@ -344,7 +345,7 @@ class TwoReactorProblem(_RWCMOP):
 
     def get_ineq_cons(self, x):
         a, b, v1, v2, y1, y2, _ = x
-        return np.array([v1 - 10 * y1 - 1e-6, v2 - 10 * y2, a - 20 * y1, b - 20 * y2])
+        return np.array([v1 - 10 * y1 - self._volume_margin, v2 - 10 * y2, a - 20 * y1, b - 20 * y2])
 
 
 RCM02 = VibratingPlatformProblem
