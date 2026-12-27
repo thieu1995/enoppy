@@ -31,6 +31,10 @@ jobs:
           python -W error -m examples.example_engineering_designs
           python -W error -m examples.example_real_world
           python -W error -m examples.example_truss
+          python -W error -m examples.example_cec
+          python -W error -m examples.example_trajectories
+          python -W error -m examples.example_power_systems
+          python -W error -m examples.example_rations
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -63,6 +67,10 @@ jobs:
           python -I -W error examples/example_engineering_designs.py
           python -I -W error examples/example_real_world.py
           python -I -W error examples/example_truss.py
+          python -I -W error examples/example_cec.py
+          python -I -W error examples/example_trajectories.py
+          python -I -W error examples/example_power_systems.py
+          python -I -W error examples/example_rations.py
           python -m sphinx -W -b html docs/source docs/_build/html
       - uses: actions/upload-artifact@v5
         with:

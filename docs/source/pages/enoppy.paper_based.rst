@@ -22,6 +22,21 @@ Dispatch and scheduling
    :members:
    :show-inheritance:
 
+Spacecraft trajectories
+-----------------------
+
+.. automodule:: enoppy.paper_based.trajectory_2011
+   :members:
+   :inherited-members: _FixedProblem
+   :show-inheritance:
+
+Power networks and environmental dispatch
+-----------------------------------------
+
+.. automodule:: enoppy.paper_based.power_systems
+   :members:
+   :show-inheritance:
+
 Single-objective engineering designs
 ------------------------------------
 

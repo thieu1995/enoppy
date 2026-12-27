@@ -48,8 +48,10 @@ and the optional legacy wind spacing rule add no cases.
      - 4 classes, 5 settings. Four continuous sizing tasks and a second load
        case for the planar ten-bar design. Other studies may use discrete sizes.
 
-These are selected experimental problems. The coverage excludes RC34–43,
-RC51–57, RCM36–50, transmission pricing, spacecraft trajectories and F11.10.
+This page describes the original selection from the journal experiments.
+See :doc:`cec` for the full index and the remaining 36 cases including
+transmission pricing, hydrothermal valve effects, spaceflight, power
+networks and ration design.
 For solver settings, budgets and statistical comparisons consult the linked articles.
 
 Use a benchmark
@@ -153,7 +155,7 @@ M counts objectives. For RCM02–07, 09, 11, 14, 17–18, 25–26 and 28 see
    RCM19, BatchPlantProblem, 10, 3, 10, 0, "Three unit counts, three vessel volumes, two cycle times and two batch sizes. Capital, operating cost and time."
    RCM20, ThrustBearingProblem, 4, 2, 7, 0, "RC25 variables. Power loss and flow ratio."
    RCM21, TrainCrashProblem, 6, 2, 4, 0, "Six train design settings in response-surface order. Two crash responses."
-   RCM22, PoolingProblem, 9, 2, 2, 4, "Haverly flows and quality in RC03 order. Two cost terms."
+   RCM22, PoolingProblem, 9, 2, 2, 4, "Haverly flows and quality in RC05 order. Two cost terms."
    RCM23, ReactorNetworkProblem, 6, 2, 1, 4, "Four concentrations and two reactor settings. Negative yield and combined size."
    RCM24, HeatExchangerProblem, 9, 3, 0, 6, "RC01 variables. Network cost and two signed heat balances."
    RCM27, ProcessFlowsheetProblem, 3, 2, 3, 0, "Two continuous variables and a switch. Operating cost and setting minus switch."
@@ -207,7 +209,7 @@ Signal, material and process models
 The `CEC 2011 report and MATLAB package <https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems>`_
 provide the equations and data for this section and the dispatch models.
 Import the following classes from ``enoppy.paper_based.real_world_2011``.
-Each has one objective. Only F8 has explicit constraints beyond the search box.
+Each has one objective. F8 and F9 have explicit constraints beyond the search box.
 
 .. csv-table::
    :header: "Case", "Constructor", "D", "Candidate order and objective"
@@ -220,6 +222,7 @@ Each has one objective. Only F8 has explicit constraints beyond the search box.
    F5–6, "SiliconClusterProblem(model='B' or 'C')", 30, "Ten Cartesian triplets. Silicon bond energy."
    F7, PolyphaseRadarProblem(), 20, "Phases in radians. Maximum code correlation."
    F8, TransmissionExpansionProblem(), 7, "One-based circuit choices. Construction cost for a six-bus network."
+   F9, TransmissionPricingProblem(), 126, "Six rows of 21 load allocations. Squared generator and load rate errors."
    F10, CircularAntennaProblem(), 12, "Six amplitudes then six phase shifts in degrees. Sidelobes, beam width, pointing and null response."
 
 .. code-block:: python
@@ -269,6 +272,7 @@ penalized scores can differ when a solver weights each violation differently.
    F11.7, EconomicDispatchProblem(140), 140, 291, 1, "49342 MW, ramps, prohibited zones and valve effects"
    F11.8, HydrothermalProblem(), 96, 336, 4, Four reservoirs and one thermal plant
    F11.9, HydrothermalProblem(prohibited_zones=True), 96, 432, 4, Additional prohibited discharge zones
+   F11.10, HydrothermalProblem(valve_points=True), 96, 432, 4, Prohibited zones and thermal valve effects
 
 Static candidates give outputs in MW in generator order. For dynamic
 dispatch, concatenate 24 hourly blocks in time order. Power balances use

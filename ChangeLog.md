@@ -2,6 +2,13 @@
 
 ## New engineering problems
 
+- Complete the [CEC engineering suites](docs/source/pages/cec.rst) with
+  36 more cases across 2011, 2020 and 2021. Bundle the network, planetary
+  and ingredient data and run four new examples offline in CI.
+- Add `enoppy.cec.problem_ids` and `get_problem` for 129 case identifiers.
+  Keep the original `rwco_2020.p1` through `p24` available. Provide CEC
+  variants of RC07, RC11 and RC14 and document differences in numbering,
+  encoding, equality tolerances and penalties.
 - Add 42 classes covering 60 configurations studied since 2022. These
   include four static trusses and selected CEC 2011, 2020 and 2021 cases.
   The [engineering guide](docs/source/pages/engineering.rst) maps codes,

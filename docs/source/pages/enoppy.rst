@@ -8,6 +8,12 @@ ENOPPY Library
    enoppy.utils
 
 
+CEC case lookup
+---------------
+
+.. automodule:: enoppy.cec
+   :members:
+
 enoppy.engineer
 ---------------
 

@@ -25,16 +25,18 @@
 
 # ENOPPY
 
-ENOPPY (Engineering Optimization Problems in Python) provides 108 benchmark
+ENOPPY (Engineering Optimization Problems in Python) provides 124 benchmark
 classes for comparing optimization algorithms. Related papers sometimes use
 different formulations of the same design. Select the module explicitly.
 
 | Module in `enoppy.paper_based` | Classes | Examples |
 | --- | ---: | --- |
 | `truss` | 4 | Static 10-, 17-, 25- and 72-bar sizing |
-| `real_world_2011` | 8 | Radar, antennas, silicon clusters, reactor control, power grids |
+| `real_world_2011` | 9 | Radar, antennas, silicon clusters, reactor control, transmission pricing |
 | `dispatch_2011` | 3 | Economic dispatch, daily generation and reservoir scheduling |
-| `design_2020` | 11 | Gearbox, structural topology, compressor, wind farm, inverters |
+| `trajectory_2011` | 2 | Messenger Full and Cassini 2 interplanetary trajectories |
+| `design_2020` | 16 | Process design, gearbox, structural topology, wind farm, inverters, cattle feed |
+| `power_systems` | 8 | Phase balancing, generators, AC power flow, microgrids, environmental dispatch |
 | `rwcmop_2021` | 16 | Train crash, process design, beam trade-offs and inverters |
 | `fsm_cmo_2026` | 14 | Two-bar truss, disc brake, front rail, two reactors |
 | `pv_2024` | 3 | Single-, double- and triple-diode models on five measured curves |
@@ -75,14 +77,38 @@ residuals `g`. A feasible design has no positive residuals. The default score
 adds `w * sum(max(0, residual))` to each objective and returns a NumPy array.
 Undefined objectives or constraints give a score of positive infinity.
 
+## CEC engineering suites
+
+The [CEC guide](docs/source/pages/cec.rst) covers **129 cases** across
+[2011](https://github.com/P-N-Suganthan/CEC-2011--Real_World_Problems) (22),
+[2020](https://github.com/P-N-Suganthan/2020-RW-Constrained-Optimisation) (57)
+and [2021](https://github.com/P-N-Suganthan/2021-RW-MOP) (50). A class can
+represent several cases. The package includes all input tables for offline use.
+
+```python
+from enoppy import cec
+
+print(cec.problem_ids(2011))  # F11.1 and F11.10 are distinct strings
+mission = cec.get_problem(2011, "F12")
+print(mission.delta_v((mission.lb + mission.ub) / 2))  # km/s per maneuver
+
+dispatch = cec.get_problem(2021, "RCM50")
+x = (dispatch.lb + dispatch.ub) / 2
+print(dispatch.get_objs(x))     # fuel cost and emissions
+print(dispatch.get_eq_cons(x))  # signed MW balance including losses
+```
+
+Use the case codes for competition numbering. Earlier paper aliases such
+as `rwco_2020.p3` keep their original meaning. See the guide for the
+variable encodings and differences from the reference evaluators.
+
 ## Engineering benchmarks in studies from 2022 onward
 
 The [engineering guide](docs/source/pages/engineering.rst) maps the journal
 experiments to **42 additional classes and 60 configurations**. The module
 year identifies the benchmark suite. The table counts a class only once,
-even when several papers use it. For example, `rwcmop_2021` provides
-`RCM01` through `RCM35` by reusing 14 FSM-CMO classes and selecting six
-inverter settings through one class.
+even when several papers use it. For example, `rwcmop_2021` reuses 14
+FSM-CMO classes and selects six inverter settings through one class.
 
 ```python
 from enoppy.paper_based import dispatch_2011, rwcmop_2021, truss
@@ -122,6 +148,10 @@ python -m examples.example_photovoltaic
 python -m examples.example_engineering_designs
 python -m examples.example_real_world
 python -m examples.example_truss
+python -m examples.example_cec
+python -m examples.example_trajectories
+python -m examples.example_power_systems
+python -m examples.example_rations
 ```
 
 The 110 voltage/current pairs are adapted from [Ali et al., Supplementary
